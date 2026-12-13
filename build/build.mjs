@@ -1,13 +1,35 @@
 // Static site generator: node build/build.mjs
-// Outputs real HTML pages (no JS needed to read content), sitemap, robots, llms.txt and WebP images.
+// Outputs semantic HTML pages (zero JS required to read content), sitemap, robots, RSS, llms.txt, and optimized WebP images.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { DOMAIN, BUILD_DATE, PERSON, PROJECTS, FAQS, HOME_FAQS, ABOUT_FAQS, RESUME_FAQS, CORE_KEYWORDS, ARTICLES, PAGES, INDEXNOW_KEY, BING_VERIFICATION, EXPERIENCE, EDUCATION, CERTIFICATES, SKILLS_CATEGORIES } from './site.mjs';
+import {
+  DOMAIN,
+  BUILD_DATE,
+  PERSON,
+  PROJECTS,
+  FAQS,
+  HOME_FAQS,
+  ARTICLES,
+  PAGES,
+  INDEXNOW_KEY,
+  BING_VERIFICATION,
+  GOOGLE_VERIFICATION,
+  YANDEX_VERIFICATION,
+  EXPERIENCE,
+  EDUCATION,
+  CERTIFICATES,
+  SKILLS_CATEGORIES,
+  FREELANCE_SERVICES,
+  FREELANCE_ROLES,
+  FREELANCE_FAQS,
+  CLIENT_REVIEWS,
+} from './site.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const stripHtml = (s) => String(s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const url = (p) => DOMAIN + p;
 const write = (rel, content) => {
   const f = path.join(ROOT, rel);
@@ -20,25 +42,28 @@ const warns = [];
 /* ------------------------------ images ------------------------------ */
 async function buildImages() {
   const src = path.join(ROOT, 'assets/akhil-profile.jpg');
-  const tmp = fs.readFileSync(src); // read into memory so we can safely overwrite
+  const tmp = fs.readFileSync(src);
   await sharp(tmp).resize(500, 625, { fit: 'cover', position: 'top' }).webp({ quality: 78 }).toFile(path.join(ROOT, 'assets/akhil-profile-500.webp'));
   await sharp(tmp).resize(250, 312, { fit: 'cover', position: 'top' }).webp({ quality: 78 }).toFile(path.join(ROOT, 'assets/akhil-profile-250.webp'));
-  // Social preview must stay JPEG/PNG for crawlers; right-sized to 1200x630.
   await sharp(tmp).resize(1200, 630, { fit: 'cover', position: 'top' }).jpeg({ quality: 82, mozjpeg: true }).toFile(path.join(ROOT, 'assets/akhil-og-image.tmp.jpg'));
   fs.renameSync(path.join(ROOT, 'assets/akhil-og-image.tmp.jpg'), path.join(ROOT, 'assets/akhil-og-image.jpg'));
   await sharp(tmp).resize(500, 625, { fit: 'inside' }).jpeg({ quality: 78, mozjpeg: true }).toFile(path.join(ROOT, 'assets/akhil-profile-500.jpg'));
+
   // PWA icons referenced by manifest.json
   for (const s of [192, 512]) {
     const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563EB"/><stop offset="1" stop-color="#0D9488"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#g)"/><path d="M6 22l6-8 5 4 9-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="7" r="3" fill="#F59E0B"/></svg>`);
     await sharp(svg).png().toFile(path.join(ROOT, `assets/icon-${s}.png`));
   }
-  // Project thumbnails (WebP). A real screenshot dropped into assets/screenshots/<slug>.(png|jpg|webp)
-  // is used automatically; otherwise a schematic built only from published figures is generated.
+
+  // Project thumbnails (WebP). Real screenshots in assets/screenshots/<slug>.(png|jpg|webp) are used automatically.
   for (const p of PROJECTS) {
     const shot = ['png', 'jpg', 'jpeg', 'webp'].map((e) => path.join(ROOT, `assets/screenshots/${p.slug}.${e}`)).find((f) => fs.existsSync(f));
     const input = shot ? fs.readFileSync(shot) : Buffer.from(thumbSvg(p.slug));
     for (const w of [320, 640]) {
-      await sharp(input).resize(w, Math.round((w * 9) / 16), { fit: 'cover', position: 'top' }).webp({ quality: 80 }).toFile(path.join(ROOT, `assets/thumb-${p.slug}-${w}.webp`));
+      await sharp(input).resize(w, Math.round((w * 9) / 16), { fit: 'cover', position: 'top' }).webp({ quality: 82 }).toFile(path.join(ROOT, `assets/thumb-${p.slug}-${w}.webp`));
+    }
+    if (shot) {
+      await sharp(input).resize(1200, null, { withoutEnlargement: true }).webp({ quality: 84 }).toFile(path.join(ROOT, `assets/${p.slug}-full.webp`));
     }
   }
 }
@@ -47,19 +72,19 @@ function thumbSvg(slug) {
   const bg = '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EFF6FF"/><stop offset="1" stop-color="#F0FDFA"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/>';
   const wrap = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Arial, Helvetica, sans-serif">${bg}${inner}</svg>`;
   if (slug === 'kerala-road-accident-analysis') {
-    return wrap(`<text x="32" y="58" font-size="21" font-weight="700" fill="#0F172A">Kerala road accidents &#183; 34,500+ crash records</text>
-<rect x="32" y="96" width="276" height="170" rx="16" fill="#fff" stroke="#BFDBFE" stroke-width="2"/><text x="170" y="180" text-anchor="middle" font-size="56" font-weight="800" fill="#2563EB">29.1%</text><text x="170" y="216" text-anchor="middle" font-size="15" fill="#475569">of fatal crashes in 2 districts</text>
-<rect x="332" y="96" width="276" height="170" rx="16" fill="#fff" stroke="#99F6E4" stroke-width="2"/><text x="470" y="180" text-anchor="middle" font-size="56" font-weight="800" fill="#0F766E">+64.2%</text><text x="470" y="216" text-anchor="middle" font-size="15" fill="#475569">night fatality severity ratio</text>
-<text x="32" y="320" font-size="16" fill="#475569">SQL window functions &#183; Power BI &#183; Pandas</text>`);
+    return wrap(`<text x="32" y="54" font-size="20" font-weight="700" fill="#0F172A">Kerala Police Road Accidents (2020&#8211;2025) &#183; 114 rows</text>
+<rect x="32" y="92" width="276" height="174" rx="16" fill="#fff" stroke="#BFDBFE" stroke-width="2"/><text x="170" y="172" text-anchor="middle" font-size="44" font-weight="800" fill="#2563EB">+79% / +25%</text><text x="170" y="212" text-anchor="middle" font-size="14" fill="#475569">accidents vs. deaths (6-yr trend)</text>
+<rect x="332" y="92" width="276" height="174" rx="16" fill="#fff" stroke="#99F6E4" stroke-width="2"/><text x="470" y="172" text-anchor="middle" font-size="46" font-weight="800" fill="#0F766E">12.3 / 100</text><text x="470" y="212" text-anchor="middle" font-size="14" fill="#475569">Palakkad fatality rate (#1 rank)</text>
+<text x="32" y="320" font-size="15" fill="#475569">Python (Pandas) &#183; SQL Window Functions &#183; Power BI &#183; Excel</text>`);
   }
   if (slug === 'datasentrix') {
-    const steps = ['Upload', 'Validate', 'Drop nulls', 'Z-score', 'KPI report'];
-    const boxes = steps.map((s, i) => `<rect x="${30 + i * 120}" y="150" width="100" height="64" rx="12" fill="#fff" stroke="${i === 4 ? '#0D9488' : '#2563EB'}" stroke-width="2"/><text x="${80 + i * 120}" y="188" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">${s}</text>${i < 4 ? `<path d="M${132 + i * 120} 182h16" stroke="#2563EB" stroke-width="2"/>` : ''}`).join('');
-    return wrap(`<text x="32" y="58" font-size="21" font-weight="700" fill="#0F172A">Datasentrix &#183; automated data cleaning pipeline</text>${boxes}<text x="32" y="320" font-size="16" fill="#475569">Python &#183; Django &#183; SQL</text>`);
+    const steps = ['Upload', 'Schema', 'Clean', 'Z-Score', 'KPIs &amp; AI'];
+    const boxes = steps.map((s, i) => `<rect x="${30 + i * 120}" y="148" width="100" height="64" rx="12" fill="#fff" stroke="${i === 4 ? '#0D9488' : '#2563EB'}" stroke-width="2"/><text x="${80 + i * 120}" y="186" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">${s}</text>${i < 4 ? `<path d="M${132 + i * 120} 180h16" stroke="#2563EB" stroke-width="2"/>` : ''}`).join('');
+    return wrap(`<text x="32" y="54" font-size="20" font-weight="700" fill="#0F172A">DataSentrix &#183; 200,000-row automated analytics</text>${boxes}<text x="32" y="320" font-size="15" fill="#475569">Python &#183; Django &#183; PostgreSQL &#183; Pandas &#183; ECharts</text>`);
   }
   const bars = [90, 140, 110, 170, 130, 190].map((h, i) => `<rect x="${44 + i * 40}" y="${290 - h}" width="26" height="${h}" rx="4" fill="${i % 2 ? '#0D9488' : '#2563EB'}" opacity=".85"/>`).join('');
-  const kpis = ['Revenue', 'Gross margin', 'Regions'].map((k, i) => `<rect x="${320 + i * 100}" y="96" width="88" height="64" rx="10" fill="#fff" stroke="#BFDBFE" stroke-width="2"/><text x="${364 + i * 100}" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">${k}</text>`).join('');
-  return wrap(`<text x="32" y="58" font-size="21" font-weight="700" fill="#0F172A">Bike sales &#183; Excel dashboard</text>${kpis}<rect x="320" y="184" width="288" height="104" rx="12" fill="#fff" stroke="#E2E8F0" stroke-width="2"/><path d="M340 262l50-34 50 20 60-48 50 14 40-30" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${bars}<text x="32" y="326" font-size="16" fill="#475569">Pivot tables &#183; XLOOKUP &#183; Slicers</text>`);
+  const kpis = ['57% NA', '22% Pac', '31% Bach'].map((k, i) => `<rect x="${320 + i * 100}" y="96" width="88" height="64" rx="10" fill="#fff" stroke="#BFDBFE" stroke-width="2"/><text x="${364 + i * 100}" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">${k}</text>`).join('');
+  return wrap(`<text x="32" y="54" font-size="20" font-weight="700" fill="#0F172A">Bike Sales &#183; 1,000-row Excel Dashboard</text>${kpis}<rect x="320" y="184" width="288" height="104" rx="12" fill="#fff" stroke="#E2E8F0" stroke-width="2"/><path d="M340 262l50-34 50 20 60-48 50 14 40-30" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${bars}<text x="32" y="326" font-size="15" fill="#475569">Power Query &#183; Pivot Tables &#183; XLOOKUP &#183; Slicers</text>`);
 }
 
 /* ------------------------------ schema ------------------------------ */
@@ -71,10 +96,15 @@ const personNode = () => ({
   familyName: PERSON.familyName,
   alternateName: PERSON.alternateNames,
   url: url('/'),
-  image: url('/assets/akhil-profile-500.jpg'),
+  image: {
+    '@type': 'ImageObject',
+    url: url('/assets/akhil-profile-500.jpg'),
+    width: 500,
+    height: 625,
+  },
   email: PERSON.email,
   telephone: PERSON.phoneHref,
-  jobTitle: 'Fresher Data Analyst, Business Intelligence Analyst & Business Analyst',
+  jobTitle: PERSON.role,
   description: PERSON.bio,
   nationality: { '@type': 'Country', name: 'India' },
   knowsLanguage: ['English'],
@@ -91,60 +121,72 @@ const personNode = () => ({
     { '@type': 'EducationalOccupationalCredential', credentialCategory: 'certificate', name: 'Prompt Engineering', recognizedBy: { '@type': 'Organization', name: 'Infosys Springboard' } },
   ],
   knowsAbout: [
-    'SQL', 'SQL joins', 'SQL subqueries', 'CTEs', 'SQL window functions', 'SQL for data analysis',
-    'Power BI', 'DAX', 'Star Schema', 'Power Query', 'KPI Dashboards',
-    'Python', 'Python for data analysis', 'Pandas', 'NumPy', 'Matplotlib', 'Django',
-    'Microsoft Excel', 'Advanced Excel', 'Excel dashboards', 'Pivot Tables', 'VLOOKUP', 'XLOOKUP', 'Google Sheets',
-    'ETL', 'ETL Pipelines', 'Data Cleaning', 'Data Validation', 'Data Modeling', 'Exploratory Data Analysis',
-    'Statistical Analysis', 'Variance Analysis', 'Root Cause Analysis', 'Cohort Analysis',
-    'Data Storytelling', 'Data Visualization', 'Business Intelligence', 'Business Analysis', 'KPI Reporting', 'MIS Reporting',
-    'PostgreSQL', 'MySQL', 'SQLite', 'ECharts', 'REST API Testing', 'Postman', 'Functional Testing', 'Quality Assurance',
+    'SQL', 'SQL Window Functions', 'PostgreSQL', 'MySQL', 'SQLite',
+    'Power BI', 'DAX', 'Star Schema Modeling', 'Power Query',
+    'Python', 'Pandas', 'NumPy', 'Matplotlib', 'Django', 'ECharts',
+    'Microsoft Excel', 'Pivot Tables', 'XLOOKUP', 'Google Sheets',
+    'ETL Pipelines', 'Data Cleaning', 'Data Validation', 'Exploratory Data Analysis',
+    'Statistical Analysis', 'Z-Score Outlier Detection', 'KPI Reporting',
+    'Business Intelligence', 'Business Analysis', 'REST API Testing', 'Quality Assurance',
+    'Freelance Data Analysis', 'Freelance Business Analysis', 'Freelance Power BI Development',
   ],
   sameAs: [PERSON.github, PERSON.linkedin, ...PERSON.extraSameAs],
   hasOccupation: [
     { '@type': 'Occupation', name: 'Data Analyst', occupationLocation: { '@type': 'Country', name: 'India' }, skills: 'SQL, Power BI, Python, Microsoft Excel, Data Cleaning, ETL, EDA' },
     { '@type': 'Occupation', name: 'Business Intelligence Analyst', occupationLocation: { '@type': 'Country', name: 'India' }, skills: 'Power BI, DAX, Star Schema, KPI Dashboards, Data Modeling, SQL' },
-    { '@type': 'Occupation', name: 'Business Analyst', occupationLocation: { '@type': 'Country', name: 'India' }, skills: 'KPI reporting, Variance Analysis, Requirements Gathering, SQL, Power BI, Excel' },
-    { '@type': 'Occupation', name: 'Power BI Developer', occupationLocation: { '@type': 'Country', name: 'India' }, skills: 'Power BI, DAX Measures, Power Query, Slicers, Interactive Dashboards' },
+    { '@type': 'Occupation', name: 'Business Analyst', occupationLocation: { '@type': 'Country', name: 'India' }, skills: 'KPI Reporting, Variance Analysis, Requirements Gathering, SQL, Power BI, Excel' },
+    { '@type': 'Occupation', name: 'Freelance Data Analyst', occupationLocation: { '@type': 'Country', name: 'India' }, skills: 'Data Cleaning, EDA, Statistical Analysis, Power BI, Excel Dashboards, Business Analysis' },
   ],
   mainEntityOfPage: url('/about/'),
 });
+
 const websiteNode = () => ({
   '@type': 'WebSite',
   '@id': url('/#website'),
   url: url('/'),
   name: 'Akhil Insights',
-  alternateName: [`${PERSON.name} | Data Analytics & Business Intelligence`, 'Akhil Shibu Portfolio', 'Akhil Data Analyst Portfolio'],
+  alternateName: 'Akhil Shibu Portfolio',
   inLanguage: 'en',
   about: { '@id': url('/#akhil') },
   author: { '@id': url('/#akhil') },
   publisher: { '@id': url('/#akhil') },
-  keywords: CORE_KEYWORDS.join(', '),
 });
-const webPageNode = (page, type = 'WebPage') => ({
-  '@type': type,
-  '@id': url(page.path) + '#webpage',
-  url: url(page.path),
-  name: page.title,
-  description: page.description,
-  inLanguage: 'en',
-  isPartOf: { '@id': url('/#website') },
-  about: { '@id': url('/#akhil') },
-  author: { '@id': url('/#akhil') },
-  dateModified: BUILD_DATE,
-  speakable: {
-    '@type': 'SpeakableSpecification',
-    cssSelector: ['.speakable-text', '.answer-box', '.entity-statement'],
-  },
-});
+
+const webPageNode = (page, type = 'WebPage', speakableSelectors = null) => {
+  const node = {
+    '@type': type,
+    '@id': url(page.path) + '#webpage',
+    url: url(page.path),
+    name: page.title,
+    description: page.description,
+    inLanguage: 'en',
+    isPartOf: { '@id': url('/#website') },
+    about: { '@id': url('/#akhil') },
+    author: { '@id': url('/#akhil') },
+    dateModified: BUILD_DATE,
+  };
+  if (speakableSelectors && speakableSelectors.length) {
+    node.speakable = {
+      '@type': 'SpeakableSpecification',
+      cssSelector: speakableSelectors,
+    };
+  }
+  return node;
+};
+
 const crumbs = (items) => ({
   '@type': 'BreadcrumbList',
   itemListElement: items.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url(p) })),
 });
+
 const faqNode = (page, faqs) => ({
   '@type': 'FAQPage',
   '@id': url(page.path) + '#faq',
-  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a + (f.more ? ' ' + f.more : '') } })),
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a + (f.more ? ' ' + f.more : '') },
+  })),
 });
 
 /* ------------------------------ layout ------------------------------ */
@@ -152,15 +194,15 @@ const NAV = [
   ['/', 'Home'],
   ['/about/', 'About'],
   ['/projects/', 'Projects'],
+  ['/freelance/', 'Freelance'],
   ['/articles/', 'Articles'],
   ['/faq/', 'FAQ'],
   ['/about/#contact', 'Contact'],
 ];
 
-function head(page, { graph, preload = '', ogType = 'website', extraKeywords = [] }) {
+function head(page, { graph, preload = '', ogType = 'website', ogImage = '/assets/akhil-og-image.jpg', ogAlt = 'Akhil Shibu, Data Analyst and Power BI specialist from Kerala' }) {
   if (page.title.length > 60) errors.push(`Title >60 (${page.title.length}): ${page.title}`);
-  if (page.description.length > 155 || page.description.length < 140) errors.push(`Description ${page.description.length} chars (want 140-155): ${page.path}`);
-  const kw = [...new Set([...extraKeywords, ...CORE_KEYWORDS])].join(', ');
+  if (page.description.length > 155 || page.description.length < 135) errors.push(`Description ${page.description.length} chars (want 135-155): ${page.path}`);
   const profileMeta = ogType === 'profile'
     ? `\n  <meta property="profile:first_name" content="${PERSON.givenName}">\n  <meta property="profile:last_name" content="${PERSON.familyName}">\n  <meta property="profile:username" content="akhilshibu">`
     : '';
@@ -172,19 +214,15 @@ function head(page, { graph, preload = '', ogType = 'website', extraKeywords = [
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(page.title)}</title>
   <meta name="description" content="${esc(page.description)}">
-  <meta name="keywords" content="${esc(kw)}">
-  <meta name="author" content="${PERSON.name}">${BING_VERIFICATION ? `\n  <meta name="msvalidate.01" content="${BING_VERIFICATION}">` : ''}
+  <meta name="author" content="${PERSON.name}">${BING_VERIFICATION ? `\n  <meta name="msvalidate.01" content="${BING_VERIFICATION}">` : ''}${GOOGLE_VERIFICATION ? `\n  <meta name="google-site-verification" content="${GOOGLE_VERIFICATION}">` : ''}${YANDEX_VERIFICATION ? `\n  <meta name="yandex-verification" content="${YANDEX_VERIFICATION}">` : ''}
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="geo.region" content="IN-KL">
   <meta name="geo.placename" content="Thiruvananthapuram, Kerala, India">
-  <meta name="geo.position" content="8.5241;76.9366">
-  <meta name="ICBM" content="8.5241, 76.9366">
   <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="${url(page.path)}">
   <link rel="author" href="${DOMAIN}/about/">
   <link rel="me" href="${PERSON.github}">
   <link rel="me" href="${PERSON.linkedin}">
-  <link rel="help" type="text/plain" title="LLM Context" href="/llms.txt">
   <link rel="icon" href="/assets/icon-192.png" type="image/png">
   <link rel="manifest" href="/manifest.json">
   <link rel="alternate" type="application/rss+xml" title="Akhil Insights RSS Feed" href="${DOMAIN}/feed.xml">
@@ -194,16 +232,16 @@ function head(page, { graph, preload = '', ogType = 'website', extraKeywords = [
   <meta property="og:title" content="${esc(page.title)}">
   <meta property="og:description" content="${esc(page.description)}">
   <meta property="og:url" content="${url(page.path)}">
-  <meta property="og:image" content="${DOMAIN}/assets/akhil-og-image.jpg">
-  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image" content="${DOMAIN}${ogImage}">
+  <meta property="og:image:type" content="${ogImage.endsWith('.webp') ? 'image/webp' : 'image/jpeg'}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Akhil Shibu, Data Analyst and Power BI specialist from Kerala">
+  <meta property="og:image:alt" content="${esc(ogAlt)}">
   <meta property="og:locale" content="en_IN">${profileMeta}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(page.title)}">
   <meta name="twitter:description" content="${esc(page.description)}">
-  <meta name="twitter:image" content="${DOMAIN}/assets/akhil-og-image.jpg">
+  <meta name="twitter:image" content="${DOMAIN}${ogImage}">
 
   <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -216,10 +254,8 @@ ${jsonld}
 </head>`;
 }
 
-// Pages that carry an on-page #contact section; Contact scrolls to it there, else links to the About page.
-const HAS_CONTACT = new Set(['/', '/about/', '/faq/', '/resume/']);
-// Home-page nav items that track the section currently in view (scroll-spy).
-const SPY = { '/': 'home', '/projects/': 'projects', '/faq/': 'faq-teaser', '/about/#contact': 'contact' };
+const HAS_CONTACT = new Set(['/', '/about/', '/faq/', '/resume/', '/freelance/']);
+const SPY = { '/': 'home', '/projects/': 'projects', '/freelance/': 'client-reviews', '/faq/': 'faq-teaser', '/about/#contact': 'contact' };
 
 function header(current) {
   const links = NAV.map(([href, label]) => {
@@ -257,14 +293,15 @@ function footer() {
       <nav class="footer-nav" aria-label="Footer Navigation">
         <a href="/about/">About Akhil Shibu</a>
         <a href="/resume/">Online resume</a>
-        <a href="/projects/">Data analyst portfolio projects</a>
+        <a href="/projects/">Case studies</a>
+        <a href="/freelance/">Hire a Freelance Data Analyst</a>
         <a href="/articles/">Articles</a>
-        <a href="/projects/kerala-road-accident-analysis/">Kerala road accident analysis</a>
-        <a href="/projects/datasentrix/">Datasentrix</a>
-        <a href="/projects/bike-sales-dashboard/">Bike sales dashboard</a>
-        <a href="/faq/">FAQ</a>
-        <a href="${PERSON.github}" rel="me noopener">GitHub</a>
-        <a href="${PERSON.linkedin}" rel="me noopener">LinkedIn</a>
+        <a href="/projects/kerala-road-accident-analysis/">Kerala Road Accident Analytics</a>
+        <a href="/projects/datasentrix/">DataSentrix</a>
+        <a href="/projects/bike-sales-dashboard/">Bike Sales Dashboard</a>
+        <a href="/faq/">FAQ &amp; Glossary</a>
+        <a href="${PERSON.github}" rel="me noopener noreferrer" target="_blank">GitHub</a>
+        <a href="${PERSON.linkedin}" rel="me noopener noreferrer" target="_blank">LinkedIn</a>
       </nav>
       <div>&copy; <span id="currentYear">2026</span> ${PERSON.name}. All rights reserved.</div>
     </div>
@@ -290,7 +327,7 @@ const contactBlock = (id = 'contact') => `
     <section id="${id}" class="container">
       <div class="contact-card">
         <h2 class="contact-title">Contact Akhil Shibu</h2>
-        <p class="contact-desc">Hiring a fresher data analyst, business analyst or Power BI developer, or need a freelance dashboard? Email is the fastest way to reach me.</p>
+        <p class="contact-desc">Hiring a data analyst or business analyst, or need a freelance Power BI or Excel dashboard? Email is the fastest way to connect.</p>
         <div class="contact-meta">
           <span>${PERSON.email}</span>
           <span>Thiruvananthapuram, Kerala, India</span>
@@ -304,12 +341,12 @@ const contactBlock = (id = 'contact') => `
       </div>
     </section>`;
 
-const faqHtml = (faqs, { open = false } = {}) =>
+const faqHtml = (faqs) =>
   `<div class="faq-list">\n${faqs
     .map((f) => {
       const words = f.a.split(/\s+/).length;
       if (words < 35 || words > 65) warns.push(`FAQ answer ${words} words: ${f.q}`);
-      return `        <details class="faq-item"${open ? '' : ''}>
+      return `        <details class="faq-item">
           <summary class="faq-trigger"><span>${esc(f.q)}</span><span class="faq-icon" aria-hidden="true">+</span></summary>
           <div class="faq-content">
             <p>${esc(f.a + (f.more ? ' ' + f.more : ''))}</p>${f.link ? `
@@ -332,14 +369,22 @@ function pipelineSvg(steps, label) {
   return `<figure class="case-figure"><div class="figure-scroll"><svg viewBox="0 0 ${total} ${h}" width="${total}" height="${h}" role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#0284c7"/></marker></defs>${boxes}</svg></div><figcaption>${esc(label)}</figcaption></figure>`;
 }
 
-// Only the two headline numbers from the analysis; no derived or invented values.
-// Replace with real Power BI screenshots when available.
+// Verified headline findings from the reconciled 2020–2025 Kerala Police district-wise dataset (114 rows).
 function keralaFigure() {
-  const label = 'Key findings: 29.1% of fatal crashes occurred in Thiruvananthapuram and Ernakulam, and crashes between 20:00 and 04:00 had a 64.2% higher fatality severity ratio.';
-  return `<figure class="case-figure"><svg viewBox="0 0 640 120" width="100%" role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0" y="0" width="310" height="110" rx="10" fill="#f0f9ff" stroke="#0284c7"/><text x="155" y="55" text-anchor="middle" font-size="38" font-weight="800" fill="#0284c7">29.1%</text><text x="155" y="85" text-anchor="middle" font-size="12" fill="#334155">of fatal crashes: Thiruvananthapuram + Ernakulam</text>
-    <rect x="330" y="0" width="310" height="110" rx="10" fill="#eef2ff" stroke="#4f46e5"/><text x="485" y="55" text-anchor="middle" font-size="38" font-weight="800" fill="#4f46e5">+64.2%</text><text x="485" y="85" text-anchor="middle" font-size="12" fill="#334155">fatality severity ratio, 20:00-04:00 crashes</text>
+  const label = 'Verified findings from 6 years (2020–2025) of Kerala Police PDF reports: accidents grew +79% while deaths grew +25%, top 5 districts account for 39% of crashes, and Palakkad leads with 12.3 deaths per 100 accidents.';
+  return `<figure class="case-figure"><svg viewBox="0 0 660 124" width="660" height="124" role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="0" width="210" height="114" rx="10" fill="#f0f9ff" stroke="#0284c7"/><text x="105" y="54" text-anchor="middle" font-size="30" font-weight="800" fill="#0284c7">+79% / +25%</text><text x="105" y="84" text-anchor="middle" font-size="12" fill="#334155">accidents vs. deaths (2020&#8211;2025)</text>
+    <rect x="225" y="0" width="210" height="114" rx="10" fill="#f0fdfa" stroke="#0f766e"/><text x="330" y="54" text-anchor="middle" font-size="32" font-weight="800" fill="#0f766e">39%</text><text x="330" y="84" text-anchor="middle" font-size="12" fill="#334155">of all accidents in top 5 districts</text>
+    <rect x="450" y="0" width="210" height="114" rx="10" fill="#eef2ff" stroke="#1d4ed8"/><text x="555" y="54" text-anchor="middle" font-size="30" font-weight="800" fill="#1d4ed8">12.3 / 100</text><text x="555" y="84" text-anchor="middle" font-size="12" fill="#334155">Palakkad fatality rate (#1 rank)</text>
   </svg><figcaption>${esc(label)}</figcaption></figure>`;
+}
+
+function bikeSalesFigure() {
+  const label = 'Interactive Microsoft Excel dashboard for Bike Sales Analysis (1,000 Kaggle customer records, 56,360,000 total income): Pivot Charts for Commute Distance, Gender, Vehicle Ownership, Education, Region, plus interactive Commute and Age slicers.';
+  return `<figure class="case-figure">
+    <img src="/assets/bike-sales-dashboard-full.webp" alt="Bike Sales Microsoft Excel Dashboard built by Akhil Shibu showing 1,000 records, 56,360,000 total income, North America 57% income share, Pacific 22%, and commute distance charts" width="1200" height="639" loading="lazy" decoding="async">
+    <figcaption>${esc(label)}</figcaption>
+  </figure>`;
 }
 
 /* ------------------------------ pages ------------------------------ */
@@ -349,7 +394,10 @@ const projectCard = (p, i) => `
             <img src="/assets/thumb-${p.slug}-640.webp" srcset="/assets/thumb-${p.slug}-320.webp 320w, /assets/thumb-${p.slug}-640.webp 640w" sizes="(max-width: 980px) 92vw, 380px" width="640" height="360" loading="lazy" decoding="async" alt="${esc(p.short)} case study preview">
           </a>
           <div class="project-body">
-            <div class="project-badge-row"><span class="project-category">0${i + 1} &middot; ${esc(p.category)}</span></div>
+            <div class="project-badge-row">
+              <span class="project-category">0${i + 1} &middot; ${esc(p.category)}</span>
+              <span class="project-status ${p.repo ? 'status-completed' : p.repoStatus === 'Soon to be live' ? 'status-soon' : 'status-prerelease'}">${esc(p.repoStatus)}</span>
+            </div>
             <h3 class="project-title"><a href="/projects/${p.slug}/">${esc(p.name)}</a></h3>
             <p class="project-summary">${esc(p.summary)}</p>
             <ul class="metric-row" aria-label="Outcomes">${p.metrics.map(([v, l]) => `<li><strong>${esc(v)}</strong><span>${esc(l)}</span></li>`).join('')}</ul>
@@ -357,11 +405,43 @@ const projectCard = (p, i) => `
           <div class="project-foot">
             <div class="tech-pills">${p.tools.map((t) => `<span class="tech-pill">${esc(t)}</span>`).join('')}</div>
             <div class="project-links">
-              <a class="btn btn-sm btn-primary" href="/projects/${p.slug}/">Case study<span class="sr-only">: ${esc(p.short)}</span></a>
-              <a class="btn btn-sm btn-secondary" href="${p.repo}" target="_blank" rel="noopener noreferrer">${esc(p.repoLabel)}<span class="sr-only"> for ${esc(p.short)} (opens in a new tab)</span></a>
+              <a class="btn btn-sm btn-primary" href="/projects/${p.slug}/">Case study<span class="sr-only">: ${esc(p.short)}</span></a>${p.repo ? `
+              <a class="btn btn-sm btn-secondary" href="${p.repo}" target="_blank" rel="noopener noreferrer">${esc(p.repoLabel)}<span class="sr-only"> for ${esc(p.short)} (opens in a new tab)</span></a>` : p.repoStatus === 'Soon to be live' ? `
+              <span class="btn btn-sm btn-soon" aria-disabled="true">Soon to be live</span>` : ''}
             </div>
           </div>
         </article>`;
+
+const starSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="#f59e0b" stroke="#d97706" stroke-width="1.2" aria-hidden="true" focusable="false"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+
+const reviewCard = (r) => {
+  const initials = r.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  return `
+        <article class="review-card reveal">
+          <div class="review-top">
+            <div class="review-stars" role="img" aria-label="Rated ${r.rating} out of 5 stars">
+              ${starSvg.repeat(r.rating)}
+              <span class="review-score">${r.rating}.0 / 5.0</span>
+            </div>
+            <div class="review-badges">
+              <span class="project-category">${esc(r.clientLabel)}</span>
+              <span class="project-status status-completed">${esc(r.deliveryBadge)}</span>
+            </div>
+          </div>
+          <h3 class="review-title">${esc(r.projectTitle)}</h3>
+          <blockquote class="review-quote">
+            <p>&ldquo;${esc(r.summary)}&rdquo;</p>
+          </blockquote>
+          <div class="tech-pills">${r.scope.map((s) => `<span class="tech-pill">${esc(s)}</span>`).join('')}</div>
+          <footer class="review-author">
+            <span class="review-avatar" aria-hidden="true">${esc(initials)}</span>
+            <div class="review-author-info">
+              <strong>${esc(r.name)}</strong>
+              <a href="mailto:${esc(r.email)}">${esc(r.email)}</a>
+            </div>
+          </footer>
+        </article>`;
+};
 
 const icon = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
 const ICONS = {
@@ -376,41 +456,41 @@ const ICONS = {
 };
 
 const WORKFLOW = [
-  ['01 &middot; UNDERSTAND', 'Business Objective', 'Clarify stakeholder KPIs, decision bottlenecks and success criteria.', 'target'],
-  ['02 &middot; INSPECT', 'Schema &amp; Quality', 'Audit raw schemas, data types, cardinality, nulls and duplicates.', 'search'],
-  ['03 &middot; CLEAN', 'Validation', 'Apply validation rules, impute or drop invalid records, isolate outliers.', 'clean'],
-  ['04 &middot; TRANSFORM', 'Feature Engineering', 'Build calculated dimensions, time lags and star schemas.', 'transform'],
-  ['05 &middot; ANALYZE', 'SQL &amp; Modeling', 'Run multi-level aggregations, window ranks and variance checks.', 'database'],
-  ['06 &middot; VISUALIZE', 'BI Dashboarding', 'Build dashboards with slicers and drill-downs.', 'chart'],
-  ['07 &middot; DIAGNOSE', 'Root Cause', 'Separate seasonal noise from structural shifts.', 'diagnose'],
-  ['08 &middot; ACT', 'Recommendation', 'Turn findings into prioritised operational decisions.', 'flag'],
+  ['01 &middot; UNDERSTAND', 'Business Objective', 'Clarify stakeholder KPIs, decision bottlenecks, and success criteria.', 'target'],
+  ['02 &middot; INSPECT', 'Schema &amp; Quality', 'Audit raw schemas, data types, cardinality, nulls, and duplicates.', 'search'],
+  ['03 &middot; CLEAN', 'Validation', 'Apply validation rules, reconcile totals, and isolate outliers.', 'clean'],
+  ['04 &middot; TRANSFORM', 'Feature Engineering', 'Build calculated metrics, time lags, and star schemas.', 'transform'],
+  ['05 &middot; ANALYZE', 'SQL &amp; Modeling', 'Run multi-level aggregations, window ranks, and variance checks.', 'database'],
+  ['06 &middot; VISUALIZE', 'BI Dashboarding', 'Build interactive dashboards with slicers and drill-downs.', 'chart'],
+  ['07 &middot; DIAGNOSE', 'Root Cause', 'Separate volume effects from structural severity or segment shifts.', 'diagnose'],
+  ['08 &middot; ACT', 'Recommendation', 'Turn findings into prioritized operational decisions.', 'flag'],
 ];
 
 const CERTS = CERTIFICATES.map((c) => [c.title, c.issuer]);
 
 function homePage() {
   const page = PAGES.home;
-  const graph = [websiteNode(), webPageNode(page), personNode()];
+  const graph = [websiteNode(), webPageNode(page, 'WebPage', ['.speakable-text', '.entity-statement']), personNode()];
   const hero = `
   <main id="mainContent">
     <section id="home" class="hero-section container">
       <div class="hero-grid">
         <div class="hero-content">
           <div class="hero-status-pill"><span class="pulse-indicator"></span><span>MCA 2026 (CGPA 8.48) &middot; Open to Data Analyst &amp; Business Analyst roles</span></div>
-          <h1 class="hero-title">${PERSON.name} <span class="accent-text">&mdash; Fresher Data Analyst &amp; Power BI Developer</span></h1>
-          <p class="hero-value speakable-text">I turn messy business data into clean datasets, KPIs and dashboards that managers can act on.</p>
+          <h1 class="hero-title">${PERSON.name} <span class="accent-text">&mdash; Data Analyst &amp; Power BI Portfolio</span></h1>
+          <p class="hero-value speakable-text">I turn messy public and commercial datasets into reconciled SQL models, automated Python pipelines, and interactive Power BI and Excel dashboards.</p>
           <ul class="hero-stats" aria-label="Portfolio highlights">
-            <li><strong>34,500+</strong><span>crash records analysed</span></li>
+            <li><strong>6 Years</strong><span>Kerala Police PDFs reconciled</span></li>
             <li><strong>200,000</strong><span>rows tested in DataSentrix</span></li>
-            <li><strong>8.48 CGPA</strong><span>MCA 2026 &middot; Kerala Univ</span></li>
+            <li><strong>8.48 CGPA</strong><span>MCA 2026 &middot; Kerala University</span></li>
           </ul>
           <div class="hero-actions">
             <a class="btn btn-cta" href="/projects/">View case studies</a>
             <a class="btn btn-secondary" href="/assets/Akhil_Shibu_Data_Analyst_CV.pdf" download>Download resume</a>
-            <a class="btn btn-ghost" href="#contact">Contact Akhil</a>
+            <a class="btn btn-ghost" href="/resume/">Online resume</a>
           </div>
-          <p class="hero-description">${PERSON.bio} <strong>Akhil Insights</strong> is my portfolio of case studies: raw, messy business records turned into cleaned datasets, KPIs and dashboards that support real decisions.</p>
-          <p class="hero-location"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:4px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Akhilandom, Puthukkari, Chirayinkeezhu, Kerala &middot; Open to Technopark, Infopark Kochi, pan-India and remote roles</p>
+          <p class="hero-description">${PERSON.bio} Read the full <a href="/about/">biography and credentials</a> or inspect the verified evidence behind each project below.</p>
+          <p class="hero-location"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:4px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Thiruvananthapuram, Kerala, India &middot; Open to Technopark, Infopark Kochi, pan-India, and remote roles &middot; <a href="/freelance/">Available for freelance data analyst &amp; business analyst projects</a></p>
         </div>
 
         <div class="hero-visual">
@@ -421,9 +501,9 @@ function homePage() {
             </picture>
           </figure>
           <a class="hero-findings" href="/projects/kerala-road-accident-analysis/">
-            <span class="hf-tag">Featured case study</span>
-            <span class="hf-grid"><span><strong>29.1%</strong>of fatal crashes in 2 districts</span><span><strong>+64.2%</strong>night-time fatality severity</span></span>
-            <span class="hf-link">Kerala road accident analysis &rarr;</span>
+            <span class="hf-tag">Featured case study &middot; Kerala Police (2020&ndash;2025)</span>
+            <span class="hf-grid"><span><strong>+79% / +25%</strong>accidents vs. deaths</span><span><strong>12.3 / 100</strong>Palakkad fatality rate</span></span>
+            <span class="hf-link">Read road accident case study &rarr;</span>
           </a>
         </div>
       </div>
@@ -432,15 +512,15 @@ function homePage() {
     <section class="glance container" aria-labelledby="glanceTitle">
       <h2 id="glanceTitle" class="sr-only">At a glance</h2>
       <dl class="glance-grid reveal">
-        <div><dt>Location</dt><dd>Chirayinkeezhu, Kerala &middot; open to relocation</dd></div>
-        <div><dt>Availability</dt><dd>Open to full-time, trainee and remote roles</dd></div>
+        <div><dt>Location</dt><dd>Thiruvananthapuram, Kerala &middot; open to relocation</dd></div>
+        <div><dt>Availability</dt><dd>Full-time, trainee, hybrid &amp; remote roles</dd></div>
         <div><dt>Core stack</dt><dd>Power BI &middot; SQL &middot; Python &middot; Excel</dd></div>
-        <div><dt>Education</dt><dd>MCA (8.48 CGPA) &middot; BCA (7.4) &middot; Kerala Univ</dd></div>
+        <div><dt>Education</dt><dd>MCA (8.48 CGPA) &middot; BCA (7.4) &middot; Kerala University</dd></div>
       </dl>
       <div class="cert-row reveal">
         <span class="cert-label">Certificates &amp; Credentials</span>
         <ul class="cert-list">${CERTS.map(([t, by]) => `<li><strong>${esc(t)}</strong><span>${esc(by)}</span></li>`).join('')}</ul>
-        <a class="cert-link" href="/about/#credentials">All credentials &rarr;</a>
+        <a class="cert-link" href="/about/#credentials">Full credentials &rarr;</a>
       </div>
     </section>
 
@@ -448,19 +528,30 @@ function homePage() {
       <div class="section-header">
         <span class="section-tag">Case Studies</span>
         <h2 class="section-title">Featured data analytics projects</h2>
-        <p class="section-desc">Three projects, each with its own page covering the problem, tools, method and results.</p>
+        <p class="section-desc">Three end-to-end projects documenting the source dataset, cleaning pipeline, formulas, and verified results.</p>
       </div>
       <div class="projects-grid">${PROJECTS.map(projectCard).join('')}
       </div>
-      <p class="more-link"><a href="/projects/">See all data analytics projects &rarr;</a></p>
+      <p class="more-link"><a href="/projects/">Compare all case studies &rarr;</a> &middot; <a href="/articles/">Read technical walkthroughs &rarr;</a></p>
+    </section>
+
+    <section id="client-reviews" class="container">
+      <div class="section-header">
+        <span class="section-tag">Freelance &amp; Client Feedback</span>
+        <h2 class="section-title">Freelance data analyst &amp; business analyst services</h2>
+        <p class="section-desc">Freelance data cleaning, EDA, statistical analysis, business analysis, and interactive Power BI dashboards, delivered on schedule and rated 5/5 by the first client.</p>
+      </div>
+      <div class="reviews-grid">${CLIENT_REVIEWS.map(reviewCard).join('')}
+      </div>
+      <p class="more-link"><a href="/freelance/">View freelance services &amp; engagement process &rarr;</a></p>
     </section>
 
     <section id="matrix" class="container matrix-section">
       <div class="matrix-grid">
         <div class="section-header">
           <span class="section-tag">Interactive</span>
-          <h2 class="section-title">Explore the data in 3D</h2>
-          <p class="section-desc">Bars, a surface and a data pipeline rendered in WebGL. It loads on demand, so it never slows the page down.</p>
+          <h2 class="section-title">Explore project metrics in 3D</h2>
+          <p class="section-desc">Portfolio KPIs rendered on demand in WebGL (bars, surface, and pipeline views) so initial page load stays fast.</p>
         </div>
         <aside class="v3d-card" aria-label="Interactive 3D data visualizer">
           <div class="v3d-header">
@@ -485,68 +576,41 @@ function homePage() {
       </div>
     </section>
 
-    <section id="who-is-akhil-shibu" class="container">
-      <div class="section-header">
-        <span class="section-tag">Entity Profile</span>
-        <h2 class="section-title">Who is Akhil Shibu?</h2>
-        <p class="section-desc">Direct summary of Akhil (Akhil Shibu) and Akhil Insights for recruiters, hiring managers and search engines.</p>
-      </div>
-      <div class="prose">
-        <p class="answer-box speakable-text">${esc(PERSON.whoIsAkhil)}</p>
-        <p><strong>Akhil Shibu</strong> combines postgraduate training in computer applications (MCA, Overall CGPA 8.48; BCA, Overall CGPA 7.4, CHMM College for Advanced Studies, University of Kerala) with practical industry internships in software engineering (Python &amp; Django) and quality assurance (manual, functional, and Postman API testing). Across his portfolio on <strong>Akhil Insights</strong>, Akhil demonstrates end-to-end ownership of the analytics lifecycle: extracting structured tables from raw PDFs and spreadsheets, writing repeatable Python and SQL validation pipelines, modelling star schemas, authoring DAX measures in Power BI, and designing executive Excel and BI dashboards. View his <a href="/about/">full biography</a> or <a href="/resume/">ATS-friendly single-page resume</a>.</p>
-      </div>
-    </section>
-
-    <section id="roles" class="container">
-      <div class="section-header">
-        <span class="section-tag">Open to roles</span>
-        <h2 class="section-title">Which roles and locations is Akhil Shibu looking for?</h2>
-        <p class="section-desc">Fresher and entry-level data analyst, business analyst and Power BI roles in Kerala, across India and remote.</p>
-      </div>
-      <div class="prose">
-        <p>Akhil is a fresher looking for entry level data analyst, junior data analyst and data analyst trainee roles, as well as associate business analyst, junior business analyst and business analyst trainee roles. He also fits Power BI developer fresher, SQL analyst, BI analyst, reporting analyst and MIS analyst openings. He is an MCA graduate (2026), so MCA fresher data analyst resumes and applications are welcome.</p>
-        <p>He is looking for data analyst jobs in Thiruvananthapuram (Trivandrum), Kochi and Ernakulam, including data analyst roles at Technopark, Infopark, and Cyberpark Kozhikode, plus pan-India analytics hubs such as Bengaluru (Bangalore), Chennai, Hyderabad, Pune, Mumbai, and Delhi NCR, alongside remote data analyst roles worldwide. Companies can hire a data analyst in Kerala for full-time or trainee roles, or contact Akhil Shibu as a freelance Power BI developer in India for dashboard and reporting work.</p>
-        <p>His skills cover advanced Excel (Excel dashboards, Power Query, VLOOKUP and XLOOKUP, pivot tables, slicers), SQL for data analysis (joins, subqueries, CTEs and window functions in PostgreSQL, MySQL, and SQLite), Python for data analysis and data cleaning in Python (Pandas, NumPy, Matplotlib, Django), data modeling, ETL, statistical analysis with Z-scores, and data storytelling through KPI dashboards.</p>
-        <p>See the proof in the <a href="/projects/">data analyst portfolio projects</a>: Power BI dashboard examples, a Kerala accident data analysis (road accident analysis for India with a real SQL dataset), an Excel sales dashboard project and a Python data cleaning platform. Short <a href="/articles/">articles</a> explain the method.</p>
-      </div>
-    </section>
-
     <section id="skills" class="container">
       <div class="section-header">
         <span class="section-tag">Capabilities</span>
-        <h2 class="section-title">What tools does Akhil Shibu use?</h2>
-        <p class="section-desc">SQL, Power BI, Excel, Python, Business Analysis and QA testing applied to cleaning, modelling and reporting.</p>
+        <h2 class="section-title">Technical &amp; business analytics stack</h2>
+        <p class="section-desc">Applied across PDF extraction, automated ETL validation, star-schema modeling, dashboarding, and QA testing.</p>
       </div>
       <div class="skills-grid skills-grid--four">
-        <div class="skill-card"><h3>Data analytics &amp; hygiene</h3><div class="skill-tags">${['Data cleaning', 'Schema validation', 'Exploratory analysis', 'Z-score outlier detection', 'KPI design', 'Trend & cohort analysis', 'Statistical analysis', 'Data storytelling', 'Data modeling', 'ETL pipelines'].map((t) => `<span class="skill-tag">${t}</span>`).join('')}</div></div>
-        <div class="skill-card"><h3>Business intelligence</h3><div class="skill-tags">${['Power BI', 'DAX measures', 'Star-schema modelling', 'KPI cards', 'Slicers & drill-downs', 'Power Query', 'Excel pivot tables', 'Advanced Excel', 'Excel dashboards', 'VLOOKUP & XLOOKUP'].map((t) => `<span class="skill-tag">${t}</span>`).join('')}</div></div>
-        <div class="skill-card"><h3>Languages &amp; frameworks</h3><div class="skill-tags">${['SQL (PostgreSQL, MySQL, SQLite)', 'SQL joins & subqueries', 'CTEs & window functions', 'Python for data analysis', 'Pandas & NumPy', 'Matplotlib & ECharts', 'Django'].map((t) => `<span class="skill-tag">${t}</span>`).join('')}</div></div>
-        <div class="skill-card"><h3>Business analysis &amp; QA</h3><div class="skill-tags">${['Requirements gathering', 'Stakeholder reporting', 'MIS reporting', 'Variance & root-cause analysis', 'Manual & functional testing', 'REST API testing (Postman)', 'Defect documentation', 'UAT', 'Google Sheets', 'Git & GitHub'].map((t) => `<span class="skill-tag">${t}</span>`).join('')}</div></div>
+        <div class="skill-card"><h3>Data analytics &amp; hygiene</h3><div class="skill-tags">${['Data cleaning', 'Schema validation', 'Exploratory analysis (EDA)', 'Z-score outlier detection', 'KPI design', 'Variance analysis', 'Statistical analysis', 'Data storytelling', 'Data modeling', 'ETL pipelines'].map((t) => `<span class="skill-tag">${t}</span>`).join('')}</div></div>
+        <div class="skill-card"><h3>Business intelligence</h3><div class="skill-tags">${['Power BI', 'DAX measures', 'Star-schema modeling', 'KPI cards', 'Slicers & drill-downs', 'Power Query', 'Excel Pivot Tables', 'Advanced Excel', 'Excel dashboards', 'VLOOKUP & XLOOKUP'].map((t) => `<span class="skill-tag">${t}</span>`).join('')}</div></div>
+        <div class="skill-card"><h3>Languages &amp; databases</h3><div class="skill-tags">${['SQL (PostgreSQL, MySQL, SQLite)', 'SQL joins & subqueries', 'CTEs & window functions', 'Python for data analysis', 'Pandas & NumPy', 'Matplotlib & ECharts', 'Django'].map((t) => `<span class="skill-tag">${t}</span>`).join('')}</div></div>
+        <div class="skill-card"><h3>Business analysis &amp; QA</h3><div class="skill-tags">${['Requirements gathering', 'Stakeholder reporting', 'MIS reporting', 'Root-cause analysis', 'Manual & functional testing', 'REST API testing (Postman)', 'Defect documentation', 'UAT', 'Google Sheets', 'Git & GitHub'].map((t) => `<span class="skill-tag">${t}</span>`).join('')}</div></div>
       </div>
     </section>
 
     <section id="workflow" class="container">
       <div class="section-header">
         <span class="section-tag">Methodology</span>
-        <h2 class="section-title">How does Akhil turn raw data into decisions?</h2>
-        <p class="section-desc">Every project follows the same eight steps, from business question to recommendation.</p>
+        <h2 class="section-title">How raw data becomes a decision</h2>
+        <p class="section-desc">Every project follows the same eight-step audit trail, from business objective to source-reconciled recommendation.</p>
       </div>
       <ol class="stepper">${WORKFLOW.map(([n, t, d, ic]) => `<li class="step reveal"><span class="step-icon">${ICONS[ic]}</span><div class="step-num">${n}</div><div class="step-title">${t}</div><div class="step-desc">${d}</div></li>`).join('')}</ol>
     </section>
 
     <section id="faq-teaser" class="container">
       <div class="section-header">
-        <span class="section-tag">Quick answers</span>
-        <h2 class="section-title">Frequently asked questions</h2>
+        <span class="section-tag">Technical &amp; Hiring Q&amp;A</span>
+        <h2 class="section-title">Selected questions</h2>
       </div>
       ${faqHtml(HOME_FAQS)}
-      <p class="more-link"><a href="/faq/">Read all questions about Akhil Shibu &rarr;</a></p>
+      <p class="more-link"><a href="/faq/">Read all 12 technical &amp; hiring FAQs plus the analytics glossary &rarr;</a></p>
     </section>
 ${contactBlock()}
   </main>`;
-  graph.push(faqNode(page, HOME_FAQS));
   const redirect = `  <script>
-    // Old single-page anchors now live on real pages. #projects/#contact exist on this page, so they are left alone.
+    // Legacy single-page hash anchors redirect cleanly to dedicated pages.
     (function(){var m={'#about':'/about/','#faq':'/faq/','#credentials':'/about/#credentials'};var t=m[location.hash];if(t)location.replace(t);})();
   </script>
 `;
@@ -558,18 +622,17 @@ function aboutPage() {
   const bc = [['Home', '/'], ['About', '/about/']];
   const graph = [
     websiteNode(),
-    { ...webPageNode(page, 'ProfilePage'), mainEntity: { '@id': url('/#akhil') } },
+    { ...webPageNode(page, 'ProfilePage', ['.speakable-text', '.entity-statement']), mainEntity: { '@id': url('/#akhil') } },
     personNode(),
     crumbs(bc),
-    faqNode(page, ABOUT_FAQS),
   ];
   const body = `
   <main id="mainContent">
     ${breadcrumbHtml(bc)}
     <section class="container about-intro">
       <div class="section-header">
-        <span class="section-tag">Analytical profile</span>
-        <h1 class="section-title">About Akhil Shibu, Fresher Data Analyst in Kerala</h1>
+        <span class="section-tag">Profile</span>
+        <h1 class="section-title">About Akhil Shibu</h1>
         <p class="section-desc">${PERSON.bio}</p>
       </div>
       <div class="about-grid">
@@ -585,26 +648,25 @@ function aboutPage() {
           <div class="profile-meta">
             <div class="profile-meta-item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:6px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Chirayinkeezhu, Thiruvananthapuram, Kerala</span></div>
             <div class="profile-meta-item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:6px;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><span>MCA (CGPA 8.48) &middot; BCA (CGPA 7.4)</span></div>
-            <div class="profile-meta-item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:6px;"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><span>Open to full-time, trainee &amp; remote</span></div>
+            <div class="profile-meta-item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:6px;"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><span>Open to full-time, trainee, freelance &amp; remote</span></div>
           </div>
           <div class="profile-actions"><a class="btn btn-sm btn-primary" href="/assets/Akhil_Shibu_Data_Analyst_CV.pdf" download>Download resume (PDF)</a> <a class="btn btn-sm btn-secondary" href="/resume/">View online resume</a></div>
         </aside>
         <div class="prose">
           <h2>Who is Akhil Shibu?</h2>
           <p class="answer-box speakable-text">${esc(PERSON.whoIsAkhil)}</p>
-          <p>MCA graduate from Kerala University (2026, Overall CGPA: 8.48) with hands-on experience in data analysis, data cleaning, SQL, Python, Power BI, and Microsoft Excel. Skilled in extracting and processing data from PDF reports, performing exploratory data analysis, building interactive dashboards, and validating data quality.</p>
-          <p>Developed DataSentrix, a web-based data analytics platform tested on a 200,000-row dataset with defined data quality rules. Also experienced in API testing and functional testing through internships. Seeking opportunities as a Data Analyst, Business Intelligence Analyst, or Business Analyst.</p>
+          <p>Combining postgraduate computer applications training (MCA 2026, CGPA 8.48; BCA 2024, CGPA 7.4) with hands-on software engineering and QA internships in Thiruvananthapuram, Akhil approaches analytics with engineering rigor: reconciling raw source files line by line, automating validation checks in Python and SQL, and surfacing stakeholder decisions cleanly in Power BI and Excel.</p>
 
           <div class="table-wrap"><table class="facts-table">
-            <caption>Akhil Shibu &mdash; Entity &amp; Career Quick Facts</caption>
+            <caption>Akhil Shibu &mdash; Profile &amp; Career Quick Facts</caption>
             <tbody>
-              <tr><th scope="row">Full name</th><td><strong>Akhil Shibu</strong> (also searched as <em>Akhil</em> &middot; <em>Akhil Insights</em>)</td></tr>
+              <tr><th scope="row">Full name</th><td><strong>Akhil Shibu</strong> (Portfolio: <em>Akhil Insights</em>)</td></tr>
               <tr><th scope="row">Target roles</th><td>${esc(PERSON.targetRoles.join(', '))}</td></tr>
               <tr><th scope="row">Core stack</th><td>SQL (PostgreSQL, MySQL, SQLite), Power BI (DAX, Star Schema), Microsoft Excel (Power Query, Pivot Tables, XLOOKUP), Python (Pandas, NumPy, Matplotlib, Django)</td></tr>
               <tr><th scope="row">Education</th><td>MCA (2024&ndash;2026, CGPA 8.48) &amp; BCA (2021&ndash;2024, CGPA 7.4), CHMM College for Advanced Studies, University of Kerala</td></tr>
-              <tr><th scope="row">Base location</th><td>Chirayinkeezhu, Thiruvananthapuram (Trivandrum), Kerala, India</td></tr>
-              <tr><th scope="row">Preferred hubs</th><td>${esc(PERSON.targetLocations.join(', '))}</td></tr>
-              <tr><th scope="row">Resume</th><td><a href="/resume/">Online ATS Resume</a> &middot; <a href="/assets/Akhil_Shibu_Data_Analyst_CV.pdf" download>Download 1-Page PDF</a></td></tr>
+              <tr><th scope="row">Base location</th><td>Chirayinkeezhu, Thiruvananthapuram, Kerala, India</td></tr>
+              <tr><th scope="row">Open to</th><td>${esc(PERSON.targetLocations.join(', '))}</td></tr>
+              <tr><th scope="row">Verified links</th><td><a href="${PERSON.linkedin}" rel="me noopener noreferrer" target="_blank">LinkedIn</a> &middot; <a href="${PERSON.github}" rel="me noopener noreferrer" target="_blank">GitHub</a> &middot; <a href="/resume/">ATS Resume</a></td></tr>
             </tbody>
           </table></div>
 
@@ -615,24 +677,20 @@ function aboutPage() {
             <p style="font-size:0.875rem;color:var(--text-muted);margin-bottom:0.5rem;">${esc(e.period)} &middot; ${esc(e.location)}</p>
             <ul class="principles">
               ${e.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}
-            </ul>
+            </ul>${e.repo ? `
+            <p style="font-size:0.875rem;"><a href="${e.repo}" target="_blank" rel="noopener noreferrer">${esc(e.repoLabel)} &rarr;</a></p>` : ''}
           </div>
           `).join('')}
 
-          <h2>What principles guide the work?</h2>
+          <h2>Guiding Analytical Principles</h2>
           <ul class="principles">
-            <li><strong>Data hygiene first.</strong> Audit schema drift, nulls and outliers before drawing conclusions.</li>
-            <li><strong>Decision-centric reporting.</strong> Build KPI scorecards that answer a specific management question.</li>
-            <li><strong>Automated and repeatable.</strong> Prefer SQL scripts and Python pipelines over manual steps, as in <a href="/projects/datasentrix/">Datasentrix</a>.</li>
+            <li><strong>Reconcile against source first.</strong> Every aggregated KPI must tie back to raw records—whether six years of Kerala Police PDFs or a 200,000-row upload.</li>
+            <li><strong>Separate volume from rate.</strong> Raw counts hide high-severity outliers like Palakkad (12.3 deaths per 100 crashes despite ranking 6th in volume).</li>
+            <li><strong>Automate repeatable quality rules.</strong> Codify schema checks, deduplication, and Z-score flagging in Python and SQL rather than one-off manual edits.</li>
           </ul>
+          <p class="more-link">Looking for methodology details? Explore the <a href="/projects/">case studies</a>, <a href="/articles/">technical articles</a>, or <a href="/faq/">FAQ &amp; analytics glossary</a>.</p>
         </div>
       </div>
-    </section>
-
-    <section id="faq" class="container">
-      <div class="section-header"><h2 class="section-title">Quick answers about Akhil Shibu</h2></div>
-      ${faqHtml(ABOUT_FAQS)}
-      <p class="more-link"><a href="/faq/">Read all questions about Akhil Shibu &rarr;</a></p>
     </section>
 
     <section id="credentials" class="container">
@@ -650,7 +708,6 @@ function aboutPage() {
         <tbody>
           ${CERTIFICATES.map((c) => `<tr><td><strong>${esc(c.title)}</strong></td><td>${esc(c.issuer)}</td><td>${esc(c.type)}</td></tr>`).join('')}
         </tbody></table></div>
-      <p class="note">Course completion credentials and hackathon participation verifying practical technical capability.</p>
     </section>
 ${contactBlock()}
   </main>`;
@@ -677,22 +734,21 @@ function projectsIndex() {
     ${breadcrumbHtml(bc)}
     <section class="container">
       <div class="section-header">
-        <span class="section-tag">Case studies</span>
-        <h1 class="section-title">Data analyst portfolio projects and case studies</h1>
-        <p class="section-desc">Each project has its own page with the problem, tools, method, results and an FAQ. Start with the Kerala road accident analysis if you want the most data-heavy example.</p>
-        <p class="section-desc">These data analyst portfolio projects include Power BI dashboard examples, a SQL project with a real dataset (the Kerala accident data analysis, a road accident analysis for India), an Excel sales dashboard project and a Python data cleaning platform. Each one works as a data analyst case study.</p>
+        <span class="section-tag">Case Studies</span>
+        <h1 class="section-title">Data analytics case studies &amp; deliverables</h1>
+        <p class="section-desc">Each case study documents the underlying data source, cleaning methodology, SQL/DAX/Python patterns, verified findings, and repository status.</p>
       </div>
       <div class="projects-grid">${PROJECTS.map(projectCard).join('')}
       </div>
-      <h2 class="sub-title">Which project should I read first?</h2>
+      <h2 class="sub-title">Which case study should you read first?</h2>
       <div class="table-wrap"><table>
-        <thead><tr><th>If you care about&hellip;</th><th>Read</th><th>Main tools</th></tr></thead>
+        <thead><tr><th>Focus Area</th><th>Recommended Case Study</th><th>Key Evidence</th></tr></thead>
         <tbody>
-          <tr><td>Large public datasets and SQL</td><td><a href="/projects/kerala-road-accident-analysis/">Kerala road accident analysis</a></td><td>SQL, Power BI, Pandas</td></tr>
-          <tr><td>Automated data cleaning and Python</td><td><a href="/projects/datasentrix/">Datasentrix platform</a></td><td>Python, Django, SQL</td></tr>
-          <tr><td>Commercial reporting in Excel</td><td><a href="/projects/bike-sales-dashboard/">Bike sales Excel dashboard</a></td><td>Excel, pivot tables, slicers</td></tr>
+          <tr><td>PDF cleaning, SQL window functions &amp; Power BI</td><td><a href="/projects/kerala-road-accident-analysis/">Road Accident Analytics (2020&ndash;2025)</a></td><td>114-row reconciled Kerala Police dataset; +79% crashes vs. +25% deaths; Palakkad 12.3/100</td></tr>
+          <tr><td>Python ETL, data quality &amp; Django web platform</td><td><a href="/projects/datasentrix/">DataSentrix Platform</a></td><td>200,000-row dataset tested for duplicates, nulls, and Z-score outliers vs. benchmark tool</td></tr>
+          <tr><td>Excel dashboards, Power Query &amp; downloadable workbook</td><td><a href="/projects/bike-sales-dashboard/">Bike Sales Analysis</a></td><td>Public GitHub repo + .xlsx file; 1,000 Kaggle rows (56.36M income); North America 57%, Bachelors 31%</td></tr>
         </tbody></table></div>
-      <p class="more-link">Questions? See the <a href="/faq/">FAQ about Akhil Shibu</a> or <a href="/about/#contact">get in touch</a>.</p>
+      <p class="more-link">Want code walkthroughs? Read the <a href="/articles/">SQL &amp; Power BI articles</a> or inspect the <a href="/faq/">FAQ &amp; glossary</a>.</p>
     </section>
   </main>`;
   return head(page, { graph }) + header('/projects/') + body + footer();
@@ -700,88 +756,205 @@ function projectsIndex() {
 
 const CASES = {
   'kerala-road-accident-analysis': {
-    h1: 'Kerala Road Accident Analysis: 34,500+ Crash Records',
+    h1: 'Kerala Road Accident Analytics (2020–2025): SQL & Power BI',
     answer:
-      'This case study analyses 34,500+ road crash records from all 14 Kerala districts using SQL window functions and Power BI. Thiruvananthapuram and Ernakulam account for 29.1% of fatal crashes, and crashes between 20:00 and 04:00 have a 64.2% higher fatality severity ratio.',
-    facts: [['Role', 'Analyst (solo portfolio project)'], ['Data', '34,500+ crash records, MoRTH public data'], ['Coverage', 'All 14 Kerala districts'], ['Tools', 'SQL window functions, Power BI, Excel, Pandas'], ['Status', 'Completed analysis']],
-    problem: 'Where, when and why do severe road accidents occur across Kerala\'s highways and rural roads? Without a district and time-of-day breakdown, safety effort is spread evenly instead of aimed at the highest-risk places and hours.',
+      'This case study extracts and reconciles six years (2020–2025) of official Kerala Police district-wise road accident PDFs into a 114-row structured dataset. Using Python, SQL window functions, and Power BI, it shows accidents rose 79% while deaths rose only 25%, the top 5 districts hold 39% of crashes, and Palakkad has the highest fatality rate (12.3 per 100) despite ranking sixth in volume.',
+    facts: [
+      ['Role', 'Data Analyst (end-to-end solo project)'],
+      ['Period', '09/2026 – 10/2026'],
+      ['Primary Source', `<a href="https://keralapolice.gov.in/road-accidents" target="_blank" rel="noopener noreferrer">Kerala Police Official Road Accident Statistics</a> (2020–2025 district-wise PDFs)`],
+      ['Reconciled Dataset', '114 district-year rows (6 years reconciled line-by-line against source totals)'],
+      ['Stack', 'Python (Pandas), SQL (CTEs, Window Functions), Power BI (DAX, Maps), Microsoft Excel'],
+      ['Code Status', 'Private / Pre-Release — complete SQL, DAX, and reconciliation workflow documented below'],
+    ],
+    problem:
+      'Annual road-accident statistics published by Kerala Police arrive as multi-year PDF reports with inconsistent City vs. Rural police district naming across years. Relying solely on raw crash counts channels safety budgets toward high-volume urban hubs while overlooking corridors where each crash is far deadlier.',
     method: [
-      'Collected public crash records (MoRTH data) and profiled the schema for nulls and inconsistent district names.',
-      'Cleaned and standardised the records with Pandas and Excel.',
-      'Ranked districts with SQL window functions such as <code>RANK() OVER</code>.',
-      'Built a severity-weighting index combining fatal and severe-injury counts.',
-      'Visualised district-level results as Power BI heat maps with time-of-day slicers.',
+      'Downloaded six annual district-wise Kerala Police road accident PDF reports covering 2020 through 2025.',
+      'Extracted tabular figures in Python (Pandas) and Microsoft Excel, normalizing inconsistent district names across years into a unified 114-row district-year table.',
+      'Reconciled every yearly and district total directly against official Kerala Police PDF totals to confirm zero dropped or duplicated rows.',
+      'Authored SQL CTEs and <code>RANK() OVER</code> window functions to rank districts simultaneously by total accident volume and by fatality rate per 100 accidents.',
+      'Modeled facts and dimensions in Power BI with explicit DAX measures (KPI cards, YoY trends, geographic district map, and interactive drill-downs) to guide enforcement and awareness priorities.',
     ],
-    results: [['Thiruvananthapuram + Ernakulam share of fatal crashes', '29.1%'], ['Night crashes (20:00-04:00) fatality severity ratio vs. rest of day', '+64.2%'], ['Records analysed', '34,500+'], ['Districts covered', '14 of 14']],
+    results: [
+      ['Six-year accident growth (2020 to 2025)', '+79%'],
+      ['Six-year fatality growth (2020 to 2025)', '+25%'],
+      ['Top 5 districts share of total accidents', '39%'],
+      ['Highest fatality rate district (Palakkad)', '12.3 deaths per 100 accidents (#1 lethality, #6 volume)'],
+      ['Reconciled structured records', '114 district-year rows (6 years, 100% total reconciliation)'],
+    ],
     figure: keralaFigure(),
-    extra: `<h2>What does "fatality severity ratio" mean?</h2>
-      <p><strong>Fatality severity ratio</strong> compares how deadly crashes are, not how many there are. It is the share of crashes that end in a death, calculated for one time window and divided by the same share for the rest of the day. Night-time crashes (20:00-04:00) scored 64.2% higher on this measure.</p>
-      <h2>Which districts did the analysis cover?</h2>
-      <p>All 14: Thiruvananthapuram, Kollam, Pathanamthitta, Alappuzha, Kottayam, Idukki, Ernakulam, Thrissur, Palakkad, Malappuram, Kozhikode, Wayanad, Kannur and Kasaragod.</p>
-      <h2>Why is this a useful data analyst case study?</h2>
-      <p>It is an end-to-end SQL project with a real dataset: cleaning, window-function ranking, a severity index and a Power BI dashboard. It doubles as a road accident analysis for India that other analysts can reuse on their own state data. Follow the method step by step in the <a href="/articles/kerala-road-accident-analysis-sql-window-functions/">SQL window functions article</a>.</p>`,
-    figAlt: null,
+    extra: `<h2>How is "Fatality Rate per 100 Accidents" defined?</h2>
+      <p><strong>Fatality Rate per 100 Accidents</strong> measures crash lethality independent of traffic volume: <code>(Total Deaths / Total Accidents) * 100</code>. Comparing this rate against total crash rank revealed why <strong>Palakkad</strong> recorded Kerala's highest fatality rate (<strong>12.3 per 100</strong>) despite sitting <strong>6th in total accident volume</strong>—signaling severe highway crash dynamics that volume-only reporting hides.</p>
+
+      <h2>SQL &amp; DAX patterns used in the analysis</h2>
+      <pre><code>-- SQL: Side-by-side volume rank vs. fatality-rate rank (PostgreSQL / ANSI SQL)
+WITH district_totals AS (
+  SELECT district,
+         SUM(total_accidents) AS accidents,
+         SUM(deaths)          AS deaths,
+         ROUND(100.0 * SUM(deaths) / NULLIF(SUM(total_accidents), 0), 1) AS fatality_rate
+  FROM kerala_road_accidents
+  WHERE report_year BETWEEN 2020 AND 2025
+  GROUP BY district
+)
+SELECT district, accidents, deaths, fatality_rate,
+       RANK() OVER (ORDER BY accidents DESC)     AS volume_rank,
+       RANK() OVER (ORDER BY fatality_rate DESC) AS fatality_rate_rank
+FROM district_totals
+ORDER BY fatality_rate_rank;</code></pre>
+
+      <h2>Sources &amp; technical references</h2>
+      <ul class="related">
+        <li>Primary data source: <a href="https://keralapolice.gov.in/road-accidents" target="_blank" rel="noopener noreferrer">Kerala Police — Road Accidents Statistics Portal</a></li>
+        <li>Step-by-step SQL guide: <a href="/articles/kerala-road-accident-analysis-sql-window-functions/">How I analyzed Kerala road accident data (2020–2025) with SQL window functions</a></li>
+        <li>BI guide: <a href="/articles/build-power-bi-dashboard-from-scratch/">How to build a Power BI dashboard from scratch</a> &middot; <a href="https://learn.microsoft.com/en-us/power-bi/guidance/star-schema" target="_blank" rel="noopener noreferrer">Microsoft Star Schema Guidance</a></li>
+      </ul>`,
     faqs: [
-      { q: 'What data was used for the Kerala road accident analysis?', a: 'The analysis uses 34,500+ crash records from public road-accident data published through MoRTH, covering all 14 Kerala districts. Records were profiled and cleaned for missing values and inconsistent district names before any ranking or severity calculation was run.', more: 'Cleaned outputs feed the Power BI dashboard.' },
-      { q: 'Which Kerala districts have the most fatal road accidents?', a: 'In this dataset, Thiruvananthapuram and Ernakulam together account for 29.1% of all fatal crashes, the highest concentration of the 14 districts. The result comes from ranking districts by fatal incident counts with SQL window functions and checking them against a severity-weighted index.', more: 'Counts are not adjusted for traffic volume or population.' },
-      { q: 'Are night-time road accidents more deadly in Kerala?', a: 'Yes, in this data. Crashes between 20:00 and 04:00 show a fatality severity ratio 64.2% higher than crashes in the remaining hours. That means a night crash was more likely to be fatal, even though the number of crashes alone does not tell the whole story.', more: 'Possible drivers such as lighting, speed and fatigue were not measured in the dataset.' },
+      {
+        q: 'Why does the Kerala road accident dataset have 114 rows?',
+        a: 'Official Kerala Police annual PDFs report aggregated district-wise accident summaries rather than individual crash logs. Cleaning and standardizing six consecutive reporting years (2020 through 2025) across Kerala’s police reporting districts produces a clean 114-row district-year analytical table reconciled directly against the official state totals.',
+        more: '',
+      },
+      {
+        q: 'Why did Palakkad stand out despite ranking sixth in accident volume?',
+        a: 'Palakkad recorded 12.3 deaths per 100 accidents—the highest fatality rate in Kerala across 2020–2025—even though five other districts logged more total crashes. Separating fatality rate from raw volume ensures enforcement and highway safety budgets target lethality hotspots rather than only high-density urban zones.',
+        more: '',
+      },
+      {
+        q: 'Why did accidents grow 79% from 2020 to 2025 while deaths grew 25%?',
+        a: 'Traffic volume was unusually depressed during 2020 COVID-19 lockdowns and rebounded sharply through 2025 (+79% total reported accidents). Fatalities rose far more slowly (+25%), meaning overall deaths per 100 reported crashes declined even as overall road traffic and minor or injury-case reporting increased.',
+        more: '',
+      },
     ],
-    pipeline: ['Clean records', 'Rank with SQL', 'Severity index', 'Power BI heat map'],
-    pipelineLabel: 'Workflow diagram: clean crash records, rank districts with SQL, calculate a severity index, then visualise in a Power BI heat map.',
+    pipeline: ['Kerala Police PDFs', 'Pandas Cleaning', '114-Row Reconciliation', 'SQL Window Ranks', 'Power BI Dashboard'],
+    pipelineLabel: 'Workflow diagram: extract Kerala Police 2020–2025 PDFs, clean in Pandas, reconcile 114 rows against source totals, rank with SQL window functions, and visualize in Power BI.',
+    citation: 'https://keralapolice.gov.in/road-accidents',
   },
   datasentrix: {
-    h1: 'Datasentrix: Automated Data Cleaning and Reporting Platform',
+    h1: 'DataSentrix: Automated Python & Django Data Analytics Platform',
     answer:
-      'Datasentrix is a Python and Django platform that automates the work analysts repeat before every dashboard. It validates uploaded spreadsheets, drops records with null primary keys, isolates outliers with Z-scores, aggregates cohort retention and generates KPI reports, so cleaning becomes repeatable instead of manual.',
-    facts: [['Role', 'Designer and developer (solo portfolio project)'], ['Stack', 'Python, Django, SQL'], ['Input', 'Multi-source spreadsheets'], ['Output', 'Cleaned data, validation yield and KPI reports'], ['Code', 'Repository to be published on GitHub']],
-    problem: 'Ad-hoc data preparation in commercial teams leads to errors that cannot be repeated, schema drift between files, and dashboards that disagree with each other because each analyst cleaned the data differently.',
+      'DataSentrix is a web-based data analytics platform built with Python, Django, PostgreSQL, Pandas, ECharts, and Matplotlib. It automates dataset uploads, repeatable data-quality cleaning (duplicates, missing values, Z-score outliers), KPI summaries, interactive charts, and AI-assisted insights. It was tested on a 200,000-row dataset and verified via functional testing against an existing benchmark tool.',
+    facts: [
+      ['Role', 'Designer & Developer (solo portfolio project)'],
+      ['Period', '01/2026 – Present'],
+      ['Tech Stack', 'Python, Django, PostgreSQL, SQLite, Pandas, ECharts, Matplotlib, REST API'],
+      ['Scale Tested', '200,000-row dataset with automated duplicate, null, and outlier rules'],
+      ['Quality Verification', 'Functional accuracy benchmarked against an existing analytics tool'],
+      ['Status', 'Soon to be live — pipeline architecture and validation logic documented below'],
+    ],
+    problem:
+      'Commercial analytics teams repeat the same manual spreadsheet cleanup before every report—removing duplicate rows, hunting down missing primary keys, and checking extreme numeric typos. Manual edits create schema drift and cause competing dashboards to show conflicting KPIs.',
     method: [
-      'Ingest spreadsheets from several sources and check them against an expected schema.',
-      'Drop records whose primary key is null and log how many were removed.',
-      'Isolate outliers with Z-scores instead of deleting them silently.',
-      'Run cohort retention aggregations on the cleaned data.',
-      'Generate KPI outputs and report the validation yield (share of records kept).',
+      'Built a Django web interface supporting structured dataset uploads (CSV / Excel) backed by PostgreSQL and SQLite.',
+      'Implemented deterministic Pandas data-hygiene rules: schema type verification, duplicate detection, missing-value handling, and Z-score outlier flagging.',
+      'Computed automated KPI summaries alongside interactive Apache ECharts and Matplotlib visualizations plus AI-assisted narrative insights.',
+      'Stress-tested ingestion and cleaning logic on a 200,000-row dataset to verify memory safety and rule determinism.',
+      'Verified calculated KPIs and cleaning outputs via functional testing against an established third-party analytics tool.',
     ],
-    results: [['Validation rules', 'Null primary keys, schema checks, Z-score outliers'], ['Reporting outputs', 'KPI summary and cohort retention'], ['Reusability', 'Same rules re-run on every new file'], ['Lesson learned', 'Track validation yield end to end']],
+    results: [
+      ['Benchmark scale tested', '200,000 rows processed end-to-end'],
+      ['Automated quality rules', 'Duplicates, missing values / null keys, Z-score outliers'],
+      ['Accuracy verification', 'Functional parity checked against an existing analytics tool'],
+      ['Outputs generated', 'Cleaned dataset, KPI metrics, ECharts/Matplotlib visuals, AI-assisted insights'],
+    ],
     figure: null,
-    extra: `<h2>What is a Z-score outlier check?</h2>
-      <p>A <strong>Z-score</strong> measures how many standard deviations a value sits from the column average. Values far from the mean are flagged for review, which isolates data-entry errors without distorting trend lines.</p>
-      <p>See how the same cleaning discipline applies to public data in the <a href="/projects/kerala-road-accident-analysis/">Kerala road accident analysis</a>.</p>
-      <h2>Why does data cleaning in Python matter for analysts?</h2>
-      <p>Python for data analysis lets an analyst turn cleaning steps into repeatable ETL code instead of manual spreadsheet edits. Datasentrix shows data cleaning in Python as a portfolio project: the rules are written once and re-run on every new file.</p>`,
+    extra: `<h2>Core quality definitions &amp; validation snippet</h2>
+      <ul class="principles">
+        <li><strong>Z-Score Outlier Flag:</strong> <code>z = (x - μ) / σ</code>. Observations beyond <code>|z| &gt; 3.0</code> are flagged for review rather than silently erased, preserving auditability.</li>
+        <li><strong>Validation Yield (%):</strong> <code>(Clean Rows Retained / Raw Uploaded Rows) * 100</code>. Logged on every run so stakeholders see exact data-quality impact.</li>
+      </ul>
+      <pre><code># Illustrative Pandas data-hygiene rule sequence used in DataSentrix
+def run_quality_pipeline(df, key_col, numeric_col, z_threshold=3.0):
+    raw_count = len(df)
+    df = df.dropna(subset=[key_col]).drop_duplicates()
+    std = df[numeric_col].std(ddof=0)
+    if std and std &gt; 0:
+        z = (df[numeric_col] - df[numeric_col].mean()) / std
+        df["is_outlier"] = z.abs() &gt; z_threshold
+    else:
+        df["is_outlier"] = False
+    yield_pct = round(100.0 * len(df) / max(raw_count, 1), 2)
+    return df, {"raw_rows": raw_count, "clean_rows": len(df), "yield_pct": yield_pct}</code></pre>
+      <h2>Technical references</h2>
+      <ul class="related">
+        <li>Data cleaning methodology: <a href="https://pandas.pydata.org/docs/user_guide/missing_data.html" target="_blank" rel="noopener noreferrer">Pandas Official Working with Missing Data Guide</a></li>
+        <li>See the same cleaning discipline applied to public reports: <a href="/projects/kerala-road-accident-analysis/">Kerala Road Accident Analytics (2020–2025)</a></li>
+      </ul>`,
     faqs: [
-      { q: 'What is Datasentrix?', a: 'Datasentrix is an automated data hygiene and reporting platform built with Python, Django and SQL. It validates spreadsheets against a schema, removes records with null primary keys, flags outliers with Z-scores and produces KPI and cohort reports, replacing repeated manual cleaning with rules that can be re-run.', more: '' },
-      { q: 'What problem does Datasentrix solve?', a: 'It solves unrepeatable data preparation. When each analyst cleans a spreadsheet by hand, schema drift and silent errors creep in and dashboards stop agreeing. Datasentrix applies the same documented validation rules to every file and reports how many records passed.', more: '' },
-      { q: 'What technologies does Datasentrix use?', a: 'Datasentrix is written in Python and uses the Django framework for the web layer, with SQL for storage and aggregation. Data validation, Z-score outlier detection and cohort modelling are implemented as Python pipeline steps. The project is being prepared for publication on GitHub.', more: '' },
+      {
+        q: 'How was DataSentrix tested for accuracy and performance?',
+        a: 'DataSentrix was tested on a 200,000-row dataset using predefined rules for duplicate detection, missing values, and statistical outliers. After automated cleaning, summary metrics and aggregated KPIs were cross-checked through functional testing against an existing analytics tool to confirm zero silent calculation drift.',
+        more: '',
+      },
+      {
+        q: 'Why does DataSentrix flag Z-score outliers instead of deleting them automatically?',
+        a: 'Extreme values in business data can represent either typos or legitimate high-value transactions. Flagging rows where the absolute Z-score exceeds a threshold lets analysts inspect anomalies separately without distorting averages or silently losing real revenue records.',
+        more: '',
+      },
+      {
+        q: 'Which visualization and database technologies power DataSentrix?',
+        a: 'DataSentrix uses Python and Django for the backend application, Pandas for cleaning and KPI aggregation, PostgreSQL and SQLite for structured storage, and Apache ECharts alongside Matplotlib for interactive web charts and diagnostic plots, complemented by API-driven AI-assisted insights.',
+        more: '',
+      },
     ],
-    pipeline: ['Upload', 'Validate schema', 'Drop nulls', 'Z-score outliers', 'KPI report'],
-    pipelineLabel: 'Pipeline diagram of Datasentrix: upload, validate schema, drop null primary keys, isolate Z-score outliers, produce KPI report.',
+    pipeline: ['Dataset Upload', 'Schema & Nulls', 'Dedup & Z-Score', 'Benchmark QA', 'KPIs, Charts & AI'],
+    pipelineLabel: 'DataSentrix pipeline: dataset upload, schema and null checks, deduplication and Z-score outlier flagging, functional verification, and KPI/chart generation.',
+    citation: 'https://pandas.pydata.org/docs/user_guide/missing_data.html',
   },
   'bike-sales-dashboard': {
-    h1: 'Bike Sales Excel Dashboard: Margin and Region Analysis',
+    h1: 'Bike Sales Analysis: Interactive Microsoft Excel Dashboard',
     answer:
-      'This case study is a multi-sheet Microsoft Excel workbook that answers which bike products, categories and regions drive sales and gross margin. It uses XLOOKUP, dynamic pivot tables, slicer timelines and KPI scorecards so a manager can filter by period, region or customer group in seconds.',
-    facts: [['Role', 'Analyst (solo portfolio project)'], ['Tool', 'Microsoft Excel'], ['Techniques', 'XLOOKUP, pivot tables, slicers, KPI cards'], ['Focus', 'Sales, margin, category and regional trends'], ['Code', `<a href="https://github.com/eraofemperor/Bike-Sales-Excel-Dashboard" rel="noopener">github.com/eraofemperor/Bike-Sales-Excel-Dashboard</a>`]],
-    problem: 'Which products, categories and regional distribution tiers drive sales performance and gross margin, and how do customer demographics change what people buy?',
+      'This Excel case study cleans and analyzes 1,000 customer records (56,360,000 total income) from the Kaggle Bike Buyers dataset using Power Query, XLOOKUP, Pivot Tables, Pivot Charts, and linked slicers. North America contributes 57% of customer income versus 22% in the Pacific region, Bachelors degree holders represent the largest buyer group (31%), and 0–1 mile commuters buy the most bikes.',
+    facts: [
+      ['Role', 'Data Analyst (solo portfolio project)'],
+      ['Period', '08/2026 – 09/2026'],
+      ['Dataset', `<a href="https://www.kaggle.com/datasets?search=bike+buyers" target="_blank" rel="noopener noreferrer">Kaggle Bike Buyers Dataset</a> (1,000 customer records · 56,360,000 total income)`],
+      ['Tools', 'Microsoft Excel, Power Query, Pivot Tables, XLOOKUP, Slicers, KPI Cards'],
+      ['GitHub Repo', `<a href="https://github.com/eraofemperor/Bike-Sales-Excel-Dashboard" target="_blank" rel="noopener noreferrer">github.com/eraofemperor/Bike-Sales-Excel-Dashboard</a>`],
+      ['Downloadable File', `<a href="https://github.com/eraofemperor/Bike-Sales-Excel-Dashboard/blob/main/Excel%20Project%20Dataset.xlsx" target="_blank" rel="noopener noreferrer">Excel Project Dataset.xlsx (Public Workbook)</a>`],
+    ],
+    problem:
+      'A retail sales team needs to identify which geographic regions, income brackets, commute distances, education levels, and age groups convert most strongly into bike buyers—delivered inside a portable, macro-free Microsoft Excel dashboard that managers can slice themselves.',
     method: [
-      'Cleaned the sales data and standardised categories and demographic fields.',
-      'Joined lookup tables with XLOOKUP and conditional logic.',
-      'Built dynamic pivot tables for product, category and region drill-downs.',
-      'Added slicer timelines so any view can be filtered by period.',
-      'Summarised results in KPI scorecards for revenue and margin.',
+      'Imported the Kaggle Bike Buyers dataset (1,000 customer rows) and removed duplicates and shorthand codes (standardizing Gender and Marital Status labels) via Power Query and clean helper columns.',
+      'Used lookup formulas (<code>XLOOKUP</code>) and conditional age bucketing to segment customers across regions, education levels, and commute-distance bands.',
+      'Built linked Pivot Tables and six Pivot Charts covering Commute Distance, Gender, Vehicle Ownership &amp; Income, Education, Regional Purchases, and Income by Region.',
+      'Connected interactive <strong>Commute Distance</strong> and <strong>Age</strong> slicers across all Pivot Tables alongside summary KPI callout cards.',
+      'Published the complete <code>.xlsx</code> workbook and live dashboard screenshot publicly on GitHub for direct recruiter inspection.',
     ],
-    results: [['Dashboard views', 'Sales performance, category and product drill-down'], ['Dimensions', 'Region, customer demographics, time'], ['Interactivity', 'Slicers and timeline filters'], ['Output', 'KPI summary scorecards']],
-    figure: null,
-    extra: `<h2>Why Excel instead of Power BI?</h2>
-      <p>Many small teams already work in Excel. A well-modelled workbook with pivot tables and slicers gives them interactive analysis without new software. For larger data and shared reporting, the same approach moves to Power BI, as in the <a href="/projects/kerala-road-accident-analysis/">Kerala road accident analysis</a>.</p>
-      <h2>What makes this a good Excel sales dashboard project?</h2>
-      <p>It uses advanced Excel features recruiters filter for: VLOOKUP and XLOOKUP joins, pivot tables, slicers and an Excel dashboard with KPI cards, all tied to one business question about margin and region.</p>`,
+    results: [
+      ['Records & total customer income analyzed', '1,000 records · 56,360,000 total income (1,442 total car users)'],
+      ['Top regional income driver', 'North America — 57% of total income'],
+      ['Lowest regional income share', 'Pacific — 22% of total income'],
+      ['Top vs. lowest education buyer segment', 'Bachelors 31% (highest) vs. Partial High School 8% (lowest)'],
+      ['Gender split across dataset', 'Male: 511 · Female: 489'],
+      ['Commute distance & age pattern', '0–1 Miles highest purchase segment; Age 30–40 peak (31.2 avg)'],
+    ],
+    figure: bikeSalesFigure(),
+    extra: `<h2>Key commercial takeaways for marketing &amp; inventory</h2>
+      <ul class="principles">
+        <li><strong>Prioritize short-commute urban campaigns:</strong> Purchases peak strongly in the <code>0–1 Miles</code> band and drop steadily as commute distance rises.</li>
+        <li><strong>Focus core inventory on high-converting demographics:</strong> North America drives 57% of customer income, while Bachelors degree holders (31%) and ages 30–40 (31.2 avg) lead purchase conversion.</li>
+        <li><strong>Zero-macro portability:</strong> Built purely with native Excel Pivot Tables, Power Query, XLOOKUP, and slicers so any stakeholder can open the <a href="https://github.com/eraofemperor/Bike-Sales-Excel-Dashboard/blob/main/Excel%20Project%20Dataset.xlsx" target="_blank" rel="noopener noreferrer">.xlsx workbook</a> without extra BI licenses.</li>
+      </ul>
+      <h2>When to move from Excel to Power BI</h2>
+      <p>For 1,000-row customer tables and quick executive sharing, Excel delivers instant portability. When combining multi-year PDFs, relational star schemas, and complex DAX measures, Power BI scales cleaner—see the <a href="/projects/kerala-road-accident-analysis/">Kerala Road Accident Analytics Power BI case study</a> for that workflow.</p>`,
     faqs: [
-      { q: 'What does the bike sales Excel dashboard show?', a: 'The workbook shows sales performance, product and category drill-downs, regional and demographic variance, and revenue trends over time. Slicers and a timeline let a user filter every pivot table together, and KPI cards summarise revenue and gross margin at the top.', more: '' },
-      { q: 'Which Excel features does the dashboard use?', a: 'It uses XLOOKUP for joining lookup tables, conditional logic for categories, dynamic pivot tables for drill-downs, slicer timelines for filtering and KPI summary scorecards. Together they turn a flat sales table into an interactive dashboard that needs no macros.', more: '' },
+      {
+        q: 'Can I download the actual Bike Sales Excel workbook?',
+        a: 'Yes. Both the cleaned multi-sheet Microsoft Excel workbook (Excel Project Dataset.xlsx) and a full screenshot of the finished dashboard are publicly hosted in Akhil Shibu’s GitHub repository (github.com/eraofemperor/Bike-Sales-Excel-Dashboard) so recruiters can inspect every Pivot Table, formula, and slicer directly.',
+        more: '',
+      },
+      {
+        q: 'How do commute distance and education affect bike purchases in this dataset?',
+        a: 'Across the 1,000 customer records analyzed, customers commuting 0–1 miles account for the highest volume of bike purchases, with buying declining as commute distance grows. By education level, Bachelors degree holders make up the largest share of buyers (31%) while Partial High School accounts for the smallest share (8%).',
+        more: '',
+      },
     ],
-    pipeline: ['Clean data', 'XLOOKUP joins', 'Pivot tables', 'Slicers', 'KPI cards'],
-    pipelineLabel: 'Workflow diagram of the bike sales dashboard: clean data, join with XLOOKUP, build pivot tables, add slicers, show KPI cards.',
+    pipeline: ['Kaggle CSV', 'Power Query Clean', 'XLOOKUP & Segments', 'Pivot Charts', 'Slicers & KPIs'],
+    pipelineLabel: 'Excel dashboard workflow: import Kaggle Bike Buyers data, clean in Power Query, enrich with XLOOKUP and age segments, build Pivot Charts, and link interactive slicers.',
+    citation: 'https://www.kaggle.com/datasets?search=bike+buyers',
   },
 };
 
@@ -793,52 +966,73 @@ function casePage(slug) {
   const others = PROJECTS.filter((p) => p.slug !== slug);
   const about =
     slug === 'datasentrix'
-      ? { '@type': 'SoftwareApplication', name: proj.name, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', description: c.answer, codeRepository: proj.repo }
-      : { '@type': 'CreativeWork', name: proj.name, description: c.answer };
+      ? {
+          '@type': 'SoftwareApplication',
+          name: proj.name,
+          applicationCategory: 'BusinessApplication',
+          operatingSystem: 'Web',
+          description: c.answer,
+          citation: c.citation,
+        }
+      : {
+          '@type': 'CreativeWork',
+          name: proj.name,
+          description: c.answer,
+          citation: c.citation,
+          ...(proj.repo ? { sameAs: proj.repo } : {}),
+        };
   const graph = [
     websiteNode(),
-    { ...webPageNode(page, 'WebPage'), mainEntity: { '@id': url(page.path) + '#project' } },
+    { ...webPageNode(page, 'WebPage', ['.answer-box', '.entity-statement']), mainEntity: { '@id': url(page.path) + '#project' } },
     personNode(),
     crumbs(bc),
-    { '@id': url(page.path) + '#project', ...about, url: url(page.path), creator: { '@id': url('/#akhil') }, dateModified: BUILD_DATE, keywords: [...proj.tools, ...proj.keywords].join(', ') },
+    {
+      '@id': url(page.path) + '#project',
+      ...about,
+      url: url(page.path),
+      creator: { '@id': url('/#akhil') },
+      dateModified: BUILD_DATE,
+      keywords: [...proj.tools, ...proj.keywords].join(', '),
+    },
     faqNode(page, c.faqs),
   ];
+  const actionButtons = proj.repo
+    ? `<p class="case-actions"><a class="btn btn-sm btn-primary" href="${proj.repo}" target="_blank" rel="noopener noreferrer">View ${esc(proj.short)} on GitHub</a>${proj.deliverableUrl ? ` <a class="btn btn-sm btn-secondary" href="${proj.deliverableUrl}" target="_blank" rel="noopener noreferrer">${esc(proj.deliverableLabel)}</a>` : ''}</p>`
+    : `<p class="case-actions"><span class="project-status ${proj.repoStatus === 'Soon to be live' ? 'status-soon' : 'status-prerelease'}">${proj.repoStatus === 'Soon to be live' ? 'Status: Soon to be live' : `Repository: ${esc(proj.repoStatus)}`}</span></p>`;
+
   const body = `
   <main id="mainContent">
     ${breadcrumbHtml(bc)}
     <article class="container case-study">
       <header class="section-header">
-        <span class="section-tag">Case study</span>
+        <span class="section-tag">Case Study &middot; ${esc(proj.period)}</span>
         <h1 class="section-title">${esc(c.h1)}</h1>
         <p class="answer-box speakable-text">${esc(c.answer)}</p>
       </header>
-      <div class="table-wrap"><table class="facts-table"><caption>Project facts</caption><tbody>${c.facts.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table></div>
+      <div class="table-wrap"><table class="facts-table"><caption>Project facts &amp; evidence</caption><tbody>${c.facts.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table></div>
 
       <h2>What problem does this project solve?</h2>
       <p>${esc(c.problem)}</p>
 
-      <h2>How was it built? (method)</h2>
+      <h2>Methodology &amp; data pipeline</h2>
       <ol class="steps">${c.method.map((m) => `<li>${m}</li>`).join('')}</ol>
       ${pipelineSvg(c.pipeline, c.pipelineLabel)}
 
-      <h2>What were the results?</h2>
-      <div class="table-wrap"><table><thead><tr><th>Measure</th><th>Result</th></tr></thead><tbody>${c.results.map(([k, v]) => `<tr><td>${esc(k)}</td><td><strong>${esc(v)}</strong></td></tr>`).join('')}</tbody></table></div>
+      <h2>Verified results</h2>
+      <div class="table-wrap"><table><thead><tr><th>Measure</th><th>Verified Result</th></tr></thead><tbody>${c.results.map(([k, v]) => `<tr><td>${esc(k)}</td><td><strong>${esc(v)}</strong></td></tr>`).join('')}</tbody></table></div>
       ${c.figure || ''}
       ${c.extra}
 
-      <h2>Which tools were used?</h2>
+      <h2>Tools &amp; deliverables</h2>
       <div class="tech-pills">${proj.tools.map((t) => `<span class="tech-pill">${esc(t)}</span>`).join('')}</div>
-      <p><a class="btn btn-sm btn-primary" href="${proj.repo}" target="_blank" rel="noopener noreferrer">View ${esc(proj.short)} on GitHub</a></p>
+      ${actionButtons}
 
-      <h2>Frequently asked questions</h2>
+      <h2>Project FAQ</h2>
       ${faqHtml(c.faqs)}
 
-      <h2>About the analyst: Akhil Shibu</h2>
-      <p><strong><a href="/about/">Akhil Shibu</a></strong> is a fresher Data Analyst, Business Intelligence Analyst, and Business Analyst (MCA 2026, CGPA 8.48, University of Kerala) based in Thiruvananthapuram, Kerala, India. View his <a href="/resume/">single-page ATS resume</a> or <a href="/about/#contact">contact Akhil Shibu</a> for full-time, trainee, or remote analytics roles.</p>
-
       <h2>More case studies</h2>
-      <ul class="related">${others.map((o) => `<li><a href="/projects/${o.slug}/">${esc(o.name)}: ${esc(o.summary)}</a></li>`).join('')}
-        <li><a href="/about/">About Akhil Shibu</a> and <a href="/about/#contact">how to contact him</a></li></ul>
+      <ul class="related">${others.map((o) => `<li><a href="/projects/${o.slug}/">${esc(o.name)}</a> &mdash; ${esc(o.summary)}</li>`).join('')}
+        <li><a href="/about/">About Akhil Shibu</a> &middot; <a href="/resume/">Single-page ATS resume</a></li></ul>
     </article>
   </main>`;
   return head(page, { graph, ogType: 'article' }) + header('/projects/') + body + footer();
@@ -847,32 +1041,44 @@ function casePage(slug) {
 function faqPage() {
   const page = PAGES.faq;
   const bc = [['Home', '/'], ['FAQ', '/faq/']];
-  const graph = [websiteNode(), webPageNode(page, 'FAQPage'), personNode(), crumbs(bc), faqNode(page, FAQS)];
+  const graph = [
+    websiteNode(),
+    {
+      ...webPageNode(page, 'FAQPage', ['.entity-statement']),
+      mainEntity: FAQS.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a + (f.more ? ' ' + f.more : '') },
+      })),
+    },
+    personNode(),
+    crumbs(bc),
+  ];
   const gloss = [
-    ['ETL pipeline', 'Extract, Transform, Load: an automated process that pulls raw records, validates and cleans them, and loads them into a reporting store.'],
-    ['DAX measure', 'A Power BI formula that calculates context-aware values such as year-over-year change or KPI variance.'],
-    ['Star schema', 'A model that separates numeric facts (sales, crashes) from descriptive dimensions (date, district, product) for fast queries.'],
-    ['Z-score', 'How many standard deviations a value is from the average. Used to flag outliers.'],
-    ['Fatality severity ratio', 'The share of crashes that were fatal in one time window divided by the same share for the rest of the day.'],
-    ['SQL window function', 'An analytical SQL clause such as RANK() OVER or PARTITION BY that computes rankings, running totals, or period comparisons without collapsing detail rows.'],
-    ['Power Query', 'The data transformation and ETL engine in Power BI and Microsoft Excel used to clean, merge, reshape, and automate repeatable data imports.'],
-    ['XLOOKUP & VLOOKUP', 'Excel lookup functions that join reference attributes across tables; XLOOKUP supports bidirectional lookups, defaults, and exact matching by default.'],
-    ['KPI variance analysis', 'Comparing actual business metrics against targets or prior periods (YoY, MoM) to isolate root causes of revenue, cost, or operational shifts.'],
-    ['Exploratory data analysis (EDA)', 'Profiling distributions, missing values, duplicates, cardinality, and correlations in a raw dataset before formal modelling or dashboarding.'],
+    ['Fatality rate (per 100 accidents)', 'Calculated as (Total Deaths / Total Accidents) * 100. Measures crash lethality independently of raw crash volume (e.g., Palakkad: 12.3 per 100).'],
+    ['Source-total reconciliation', 'Cross-checking cleaned dataset sums against original PDF or database source totals to verify zero dropped or duplicated records.'],
+    ['ETL pipeline', 'Extract, Transform, Load: a scripted workflow that ingests raw files, applies repeatable validation and cleaning rules, and loads structured reporting tables.'],
+    ['Validation yield (%)', 'The percentage of uploaded raw rows that pass schema, null-key, and deduplication checks: (Clean Rows / Raw Rows) * 100.'],
+    ['Z-score outlier detection', 'Number of standard deviations a value lies from the column mean: z = (x - μ) / σ. Used in DataSentrix to isolate anomalies without silent deletion.'],
+    ['SQL window function', 'An analytical SQL clause such as RANK() OVER or LAG() OVER that computes rankings or period shifts across partitions without collapsing rows.'],
+    ['Star schema', 'A BI data model separating numeric fact tables (accidents, sales) from descriptive dimension tables (district, year, region) for predictable DAX filtering.'],
+    ['DAX measure', 'A context-aware Power BI formula (such as DIVIDE() rates or YoY growth) that recalculates dynamically for every slicer or drill-down selection.'],
+    ['Power Query', 'The repeatable data-shaping engine in Microsoft Excel and Power BI used to standardize labels, filter nulls, and automate source refreshes.'],
+    ['XLOOKUP & Pivot Tables', 'Excel lookup and cross-tabulation tools that join reference fields and power macro-free interactive dashboards with linked slicers.'],
   ];
   const body = `
   <main id="mainContent">
     ${breadcrumbHtml(bc)}
     <section class="container">
       <div class="section-header">
-        <span class="section-tag">Answers</span>
-        <h1 class="section-title">Fresher data analyst FAQ: skills, tools and hiring</h1>
-        <p class="section-desc">Short answers first, details below. Everything here is about Akhil Shibu and his portfolio work.</p>
+        <span class="section-tag">Technical &amp; Hiring Answers</span>
+        <h1 class="section-title">Data analytics FAQ &amp; metric glossary</h1>
+        <p class="section-desc">Direct, formula-backed answers on methodology, SQL, Power BI, Python ETL, verified project findings, and hiring Akhil Shibu.</p>
       </div>
       ${faqHtml(FAQS)}
-      <h2 class="sub-title">Analytics glossary</h2>
+      <h2 class="sub-title">Analytics &amp; metric glossary</h2>
       <dl class="glossary-grid">${gloss.map(([t, d]) => `<div class="glossary-card"><dt><dfn>${t}</dfn></dt><dd>${d}</dd></div>`).join('')}</dl>
-      <p class="more-link">See the work: <a href="/projects/">data analytics projects</a> &middot; <a href="/about/">about Akhil Shibu</a></p>
+      <p class="more-link">Inspect the underlying work: <a href="/projects/">case studies</a> &middot; <a href="/articles/">technical articles</a> &middot; <a href="/about/">about Akhil Shibu</a></p>
     </section>
 ${contactBlock()}
   </main>`;
@@ -887,7 +1093,6 @@ function resumePage() {
     { ...webPageNode(page, 'ProfilePage'), mainEntity: { '@id': url('/#akhil') } },
     personNode(),
     crumbs(bc),
-    faqNode(page, RESUME_FAQS),
   ];
   const resumeProjects = ['datasentrix', 'kerala-road-accident-analysis', 'bike-sales-dashboard'].map((s) => PROJECTS.find((p) => p.slug === s));
   const body = `
@@ -986,31 +1191,110 @@ function resumePage() {
       </div>
     </article>
 
-    <section class="container resume-seo-supplement" aria-labelledby="atsProfileHeading">
-      <div class="section-header">
-        <span class="section-tag">Recruiter &amp; ATS Summary</span>
-        <h2 id="atsProfileHeading" class="section-title">Who is Akhil Shibu? &mdash; ATS Competency &amp; Role Alignment</h2>
-        <p class="section-desc">Structured profile summary for recruiters, applicant tracking systems (ATS) and hiring teams evaluating Akhil Shibu.</p>
-      </div>
-      <div class="prose">
-        <p class="answer-box speakable-text">${esc(PERSON.whoIsAkhil)}</p>
-        <h3>Target Job Titles</h3>
-        <div class="tech-pills">${PERSON.targetRoles.map((r) => `<span class="tech-pill">${esc(r)}</span>`).join('')}</div>
-        <h3>Preferred Locations &amp; Work Modes</h3>
-        <div class="tech-pills">${PERSON.targetLocations.map((l) => `<span class="tech-pill">${esc(l)}</span>`).join('')}</div>
-      </div>
-      <div style="margin-top:2rem;">
-        <h3 style="margin-bottom:1rem;">Resume &amp; Hiring FAQs</h3>
-        ${faqHtml(RESUME_FAQS)}
+    <section class="container resume-seo-supplement" aria-labelledby="recruiterLinksHeading">
+      <div class="resume-quick-bar">
+        <h2 id="recruiterLinksHeading" class="resume-quick-title">Recruiter Quick Reference</h2>
+        <p><strong>Availability:</strong> Open to full-time, trainee, hybrid, and remote Data Analyst, Business Intelligence, Business Analyst, Power BI, and SQL Analyst roles across Kerala (Technopark, Infopark Kochi), Bengaluru, Chennai, Hyderabad, and pan-India. Also available for <a href="/freelance/">freelance data analyst and business analyst projects</a>. Read the <a href="/about/">full biography</a>, browse <a href="/projects/">detailed case studies</a>, or check the <a href="/faq/">technical FAQ</a>.</p>
       </div>
     </section>
 ${contactBlock()}
   </main>`;
-  return head(page, {
-    graph,
-    ogType: 'profile',
-    extraKeywords: ['Akhil Shibu CV', 'Akhil Shibu ATS Resume', 'Data Analyst Resume PDF', 'Fresher Business Analyst Resume India', 'MCA Data Analyst Resume'],
-  }) + header('/resume/') + body + footer();
+  return head(page, { graph, ogType: 'profile' }) + header('/resume/') + body + footer();
+}
+
+function freelancePage() {
+  const page = PAGES.freelance;
+  const bc = [['Home', '/'], ['Freelance', '/freelance/']];
+  const serviceNode = {
+    '@type': 'Service',
+    '@id': url('/freelance/') + '#service',
+    name: 'Freelance Data Analytics, Business Analysis & Power BI Services',
+    alternateName: FREELANCE_ROLES,
+    serviceType: 'Freelance Data Analysis, Business Analysis, EDA, Statistical Analysis & Power BI Dashboard Development',
+    keywords: 'freelance data analyst, freelance business analyst, freelance Power BI developer, freelance Excel dashboard, freelance data cleaning, freelance EDA, hire data analyst India',
+    description: page.description,
+    url: url('/freelance/'),
+    provider: { '@id': url('/#akhil') },
+    areaServed: [
+      { '@type': 'State', name: 'Kerala' },
+      { '@type': 'Country', name: 'India' },
+      { '@type': 'Place', name: 'Remote Worldwide' },
+    ],
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'Analytics & BI Freelance Services',
+      itemListElement: FREELANCE_SERVICES.map((s) => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: s.title, description: s.summary },
+      })),
+    },
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: 5,
+      reviewCount: CLIENT_REVIEWS.length,
+      bestRating: 5,
+      worstRating: 1,
+    },
+    review: CLIENT_REVIEWS.map((r) => ({
+      '@type': 'Review',
+      name: r.projectTitle,
+      reviewBody: r.summary,
+      author: { '@type': 'Person', name: r.name, email: r.email },
+      reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+    })),
+  };
+  const graph = [
+    websiteNode(),
+    { ...webPageNode(page, 'WebPage', ['.answer-box', '.entity-statement']), mainEntity: { '@id': url('/freelance/') + '#service' } },
+    personNode(),
+    crumbs(bc),
+    serviceNode,
+    faqNode(page, FREELANCE_FAQS),
+  ];
+  const steps = [
+    ['01 &middot; SCOPE', 'Business Objective &amp; KPIs', 'Align on core business questions, source files, expected deliverables, and delivery deadline.', 'target'],
+    ['02 &middot; CLEAN &amp; EDA', 'Data Hygiene &amp; Profiling', 'Audit nulls, duplicates, schemas, and distributions in Python (Pandas), SQL, or Power Query.', 'clean'],
+    ['03 &middot; ANALYZE', 'Statistical &amp; BI Modeling', 'Run statistical analysis, variance diagnostics, star-schema modeling, and explicit DAX measures.', 'database'],
+    ['04 &middot; DELIVER', 'Dashboard &amp; Handover', 'Reconcile totals against raw data and deliver an interactive Power BI or Excel dashboard on time.', 'flag'],
+  ];
+  const body = `
+  <main id="mainContent">
+    ${breadcrumbHtml(bc)}
+    <section class="container">
+      <div class="section-header">
+        <span class="section-tag">Freelance Services</span>
+        <h1 class="section-title">Freelance Data Analyst &amp; Business Analyst in India</h1>
+        <div class="hero-status-pill" style="margin:0.25rem 0 1.1rem;"><span class="pulse-indicator"></span><span>Available for freelance projects</span></div>
+        <p class="answer-box speakable-text">Akhil Shibu is a freelance data analyst and freelance business analyst based in Kerala, India. He delivers end-to-end freelance projects, from raw data cleaning, exploratory data analysis (EDA) and statistical analysis to interactive Power BI and Microsoft Excel dashboards, accurately and on time.</p>
+        <div class="tech-pills" aria-label="Freelance roles">${FREELANCE_ROLES.map((r) => `<span class="tech-pill">${esc(r)}</span>`).join('')}</div>
+        <div class="hero-actions">
+          <a class="btn btn-cta" href="mailto:${PERSON.email}?subject=${encodeURIComponent('Freelance project enquiry')}&amp;body=${encodeURIComponent('Hi Akhil,\n\nBusiness goal:\nData available (type and size):\nDeadline:\n')}">Request a Quote by Email</a>
+          <a class="btn btn-secondary" href="${PERSON.linkedin}" target="_blank" rel="me noopener noreferrer">Message on LinkedIn</a>
+        </div>
+      </div>
+
+      <h2 class="sub-title" id="reviews">Client Reviews &amp; Completed Work</h2>
+      <div class="reviews-grid">${CLIENT_REVIEWS.map(reviewCard).join('')}
+      </div>
+
+      <h2 class="sub-title" id="services">What I Deliver</h2>
+      <div class="skills-grid skills-grid--four">
+        ${FREELANCE_SERVICES.map((s) => `<div class="skill-card service-card">
+          <h3>${esc(s.title)}</h3>
+          <p class="service-summary">${esc(s.summary)}</p>
+          <ul class="service-list">${s.deliverables.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+        </div>`).join('\n        ')}
+      </div>
+
+      <h2 class="sub-title" id="process">How a Freelance Engagement Works</h2>
+      <ol class="workflow-chain">${steps.map(([n, t, d, ic]) => `<li class="workflow-step reveal"><span class="step-icon">${ICONS[ic]}</span><div class="step-num">${n}</div><div class="step-title">${t}</div><div class="step-desc">${d}</div></li>`).join('')}</ol>
+      <h2 class="sub-title" id="faq">Freelance data analyst FAQ</h2>
+      ${faqHtml(FREELANCE_FAQS)}
+      <p class="more-link">Planning a project? Read the <a href="/articles/how-to-hire-a-freelance-data-analyst/">client checklist for hiring a freelance data analyst</a>, browse <a href="/projects/">analytics case studies</a>, or view the <a href="/resume/">single-page resume</a>.</p>
+    </section>
+${contactBlock()}
+  </main>`;
+  return head(page, { graph }) + header('/freelance/') + body + footer();
 }
 
 function articlesIndex() {
@@ -1024,17 +1308,18 @@ function articlesIndex() {
     {
       '@type': 'ItemList',
       '@id': url('/articles/') + '#list',
-      name: 'Data analyst articles by Akhil Shibu',
+      name: 'Data analytics technical guides by Akhil Shibu',
       itemListElement: ARTICLES.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.h1, url: url(a.path) })),
     },
   ];
   const cards = ARTICLES.map((a) => `
         <article class="project-card project-card--plain flagship">
           <div>
-            <h2 class="project-title"><a href="${a.path}">${esc(a.h1)}</a></h2>
+            <span class="project-category">${esc(a.section)}</span>
+            <h2 class="project-title" style="margin-top:0.35rem;"><a href="${a.path}">${esc(a.h1)}</a></h2>
             <p class="project-summary">${esc(a.answer)}</p>
           </div>
-          <div class="project-links"><a class="btn btn-sm btn-primary" href="${a.path}">Read the article</a></div>
+          <div class="project-links"><a class="btn btn-sm btn-primary" href="${a.path}">Read technical guide</a></div>
         </article>`).join('');
   const body = `
   <main id="mainContent">
@@ -1042,12 +1327,12 @@ function articlesIndex() {
     <section class="container">
       <div class="section-header">
         <span class="section-tag">Articles</span>
-        <h1 class="section-title">Data analyst articles: SQL, Power BI and fresher skills</h1>
-        <p class="section-desc">Short, answer-first guides written by Akhil Shibu from his own portfolio projects.</p>
+        <h1 class="section-title">Data analytics guides: SQL, Power BI &amp; career readiness</h1>
+        <p class="section-desc">Answer-first technical guides backed by real project formulas, verified findings, and official documentation references.</p>
       </div>
       <div class="projects-grid">${cards}
       </div>
-      <p class="more-link">See the work behind them: <a href="/projects/">data analyst portfolio projects</a> &middot; <a href="/faq/">FAQ</a>.</p>
+      <p class="more-link">See the projects behind these guides: <a href="/projects/">case studies</a> &middot; <a href="/faq/">FAQ &amp; glossary</a>.</p>
     </section>
   </main>`;
   return head(page, { graph }) + header('/articles/') + body + footer();
@@ -1056,9 +1341,10 @@ function articlesIndex() {
 function articlePage(a) {
   const page = PAGES['article-' + a.slug];
   const bc = [['Home', '/'], ['Articles', '/articles/'], [a.h1, a.path]];
+  const wordCount = stripHtml(a.answer + ' ' + a.body).split(/\s+/).filter(Boolean).length;
   const graph = [
     websiteNode(),
-    { ...webPageNode(page, 'WebPage'), mainEntity: { '@id': url(a.path) + '#article' } },
+    { ...webPageNode(page, 'WebPage', ['.answer-box', '.entity-statement']), mainEntity: { '@id': url(a.path) + '#article' } },
     personNode(),
     crumbs(bc),
     {
@@ -1066,8 +1352,17 @@ function articlePage(a) {
       '@id': url(a.path) + '#article',
       headline: a.h1,
       description: a.description,
+      articleSection: a.section,
+      keywords: a.keywords.join(', '),
+      wordCount,
+      isAccessibleForFree: true,
       inLanguage: 'en',
-      image: url('/assets/akhil-og-image.jpg'),
+      image: {
+        '@type': 'ImageObject',
+        url: url('/assets/akhil-og-image.jpg'),
+        width: 1200,
+        height: 630,
+      },
       author: { '@id': url('/#akhil') },
       publisher: { '@id': url('/#akhil') },
       datePublished: a.published,
@@ -1081,20 +1376,17 @@ function articlePage(a) {
     ${breadcrumbHtml(bc)}
     <article class="container case-study">
       <header class="section-header">
-        <span class="section-tag">Article</span>
+        <span class="section-tag">${esc(a.section)}</span>
         <h1 class="section-title">${esc(a.h1)}</h1>
         <p class="answer-box speakable-text">${esc(a.answer)}</p>
-        <p class="note">By <a href="/about/">${PERSON.name}</a>, fresher data analyst &middot; Published ${a.published}</p>
+        <p class="note">By <a href="/about/">${PERSON.name}</a> &middot; Published <time datetime="${a.published}">${a.published}</time> &middot; Updated <time datetime="${BUILD_DATE}">${BUILD_DATE}</time></p>
       </header>${a.body}
 
-      <h2>About the author: Akhil Shibu</h2>
-      <p><strong><a href="/about/">Akhil Shibu</a></strong> (MCA 2026, CGPA 8.48, University of Kerala) is a Data Analyst, Business Intelligence Analyst, and Business Analyst from Thiruvananthapuram, Kerala, India. Explore his <a href="/projects/">analytics case studies</a> or <a href="/resume/">ATS-friendly single-page resume</a>.</p>
-
-      <h2>Related</h2>
+      <h2>Related reading</h2>
       <ul class="related">
         <li><a href="${a.related[0]}">${esc(a.related[1])}</a></li>${others.map((o) => `
         <li><a href="${o.path}">${esc(o.h1)}</a></li>`).join('')}
-        <li><a href="/about/#contact">Hire Akhil Shibu as a data analyst</a></li>
+        <li><a href="/about/">About Akhil Shibu</a> &middot; <a href="/resume/">ATS Resume</a></li>
       </ul>
     </article>
   </main>`;
@@ -1103,13 +1395,15 @@ function articlePage(a) {
 
 /* ------------------------------ static files ------------------------------ */
 function sitemap() {
-  const extra = ['/assets/Akhil_Shibu_Data_Analyst_CV.pdf', '/llms.txt', '/llms-full.txt'];
+  // Keep sitemap strictly focused on canonical HTML pages + downloadable PDF resume.
+  const extra = ['/assets/Akhil_Shibu_Data_Analyst_CV.pdf'];
   const urls = [
     ...Object.values(PAGES).map((p) => `  <url>\n    <loc>${url(p.path)}</loc>\n    <lastmod>${BUILD_DATE}</lastmod>\n  </url>`),
     ...extra.map((p) => `  <url>\n    <loc>${url(p)}</loc>\n    <lastmod>${BUILD_DATE}</lastmod>\n  </url>`),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }
+
 const robots = () => `User-agent: *
 Allow: /
 
@@ -1142,6 +1436,7 @@ Allow: /
 
 Sitemap: ${DOMAIN}/sitemap.xml
 `;
+
 const humans = () => `/* TEAM */
   Data Analyst, Business Intelligence & Business Analyst: ${PERSON.name}
   Brand: ${PERSON.brand}
@@ -1152,34 +1447,34 @@ const humans = () => `/* TEAM */
   Resume: ${url('/resume/')}
 
 /* SITE */
-  Standards: HTML5, CSS3, Pure TypeScript (ES2022), Schema.org JSON-LD
-  Optimization: Core Web Vitals (CWV), SEO, Answer Engine Optimization (AEO), Generative Engine Optimization (GEO), ATS Resume Architecture
-  LLM Context: ${url('/llms.txt')} & ${url('/llms-full.txt')}
+  Standards: HTML5, CSS3, TypeScript (ES2022), Schema.org JSON-LD
+  Architecture: Zero-framework static HTML, Core Web Vitals optimized, single-page ATS resume
   Domain: ${DOMAIN}
 `;
+
 const llms = () => `# Akhil Insights — Akhil Shibu (Data Analyst, Business Intelligence & Business Analyst)
 
 > ${PERSON.whoIsAkhil}
 
-## Who is Akhil Shibu?
-- **Full Name**: ${PERSON.name} (also searched as "Akhil" and "${PERSON.brand}")
-- **Roles**: ${PERSON.targetRoles.join(', ')}
+## Profile Summary
+- **Full Name**: ${PERSON.name} (Portfolio: "${PERSON.brand}")
+- **Target Roles**: ${PERSON.targetRoles.join(', ')}
 - **Education**: MCA (2024–2026, Overall CGPA ${PERSON.mcaCgpa}) & BCA (2021–2024, Overall CGPA ${PERSON.bcaCgpa}), ${PERSON.college}, ${PERSON.university}
-- **Location**: ${PERSON.address}, ${PERSON.locality}, ${PERSON.region}, India
+- **Location**: ${PERSON.locality}, ${PERSON.region}, India
 - **Open To**: ${PERSON.targetLocations.join(', ')}
 
 ## Core Pages
-- [Home — Akhil Insights](${url('/')}): Portfolio overview, highlights, methodology, skills and role availability.
-- [About ${PERSON.name}](${url('/about/')}): Full biography, internships, MCA/BCA credentials, certificates and contact details.
-- [Single-Page ATS Resume (HTML)](${url('/resume/')}): Complete resume of Akhil Shibu in semantic HTML.
-- [Single-Page ATS Resume (PDF)](${url('/assets/Akhil_Shibu_Data_Analyst_CV.pdf')}): Downloadable A4 PDF resume.
-- [FAQ — Answers about Akhil Shibu](${url('/faq/')}): Direct answers to recruiter, technical and hiring questions.
-- [Full LLM Reference](${url('/llms-full.txt')}): Complete expanded skills, experience, projects and Q&A corpus for AI engines.
+- [Home — Akhil Insights](${url('/')}): Portfolio overview, verified project highlights, skills, and methodology.
+- [About ${PERSON.name}](${url('/about/')}): Full biography, internships, education, certificates, and contact details.
+- [Freelance Data Analyst & Business Analyst Services](${url('/freelance/')}): Freelance data cleaning, EDA, statistical analysis, business analysis, Power BI and Excel dashboards; rated 5/5 by the first client, Vineesh Nath. Hire by email: ${PERSON.email}.
+- [Single-Page ATS Resume (HTML)](${url('/resume/')}): Complete semantic HTML resume.
+- [Single-Page ATS Resume (PDF)](${url('/assets/Akhil_Shibu_Data_Analyst_CV.pdf')}): Downloadable 1-page A4 PDF resume.
+- [Technical & Hiring FAQ](${url('/faq/')}): 12 formula-backed answers plus a 10-term analytics glossary.
 
-## Projects
-${PROJECTS.map((p) => `- [${p.name}](${url(`/projects/${p.slug}/`)}) (${p.tools.join(', ')}): ${p.summary}`).join('\n')}
+## Case Studies (Verified Figures)
+${PROJECTS.map((p) => `- [${p.name}](${url(`/projects/${p.slug}/`)}) (${p.tools.join(', ')}): ${p.summary}${p.repo ? ` [Repo: ${p.repo}]` : ` [Source: ${p.sourceUrl}]`}`).join('\n')}
 
-## Articles
+## Technical Articles
 ${ARTICLES.map((a) => `- [${a.h1}](${url(a.path)}): ${a.description}`).join('\n')}
 
 ## Official Links & Contact
@@ -1189,7 +1484,8 @@ ${ARTICLES.map((a) => `- [${a.h1}](${url(a.path)}): ${a.description}`).join('\n'
 - LinkedIn: ${PERSON.linkedin}
 - GitHub: ${PERSON.github}
 `;
-const llmsFull = () => `# Akhil Shibu (Akhil Insights) — Complete Entity, Resume & Portfolio Reference
+
+const llmsFull = () => `# Akhil Shibu (Akhil Insights) — Complete Entity, Resume & Case Study Reference
 
 > ${PERSON.whoIsAkhil}
 
@@ -1200,7 +1496,7 @@ ${PERSON.resumeSummary}
 ${SKILLS_CATEGORIES.map((s) => `- **${s.area}**: ${s.skills}`).join('\n')}
 
 ## Professional Experience
-${EXPERIENCE.map((e) => `### ${e.role} — ${e.company} (${e.period} | ${e.location})\n${e.bullets.map((b) => `- ${b}`).join('\n')}`).join('\n\n')}
+${EXPERIENCE.map((e) => `### ${e.role} — ${e.company} (${e.period} | ${e.location})\n${e.bullets.map((b) => `- ${b}`).join('\n')}${e.repo ? `\n- Repository: ${e.repo}` : ''}`).join('\n\n')}
 
 ## Education
 ${EDUCATION.map((ed) => `- **${ed.degree}** — ${ed.institution} (${ed.period}, Overall CGPA: ${ed.cgpa}). ${ed.details}`).join('\n')}
@@ -1209,17 +1505,26 @@ ${EDUCATION.map((ed) => `- **${ed.degree}** — ${ed.institution} (${ed.period},
 ${CERTIFICATES.map((c) => `- **${c.title}**: ${c.issuer} (${c.type})`).join('\n')}
 
 ## Portfolio Case Studies
-${PROJECTS.map((p) => `### ${p.name} (${p.period})\n- URL: ${url(`/projects/${p.slug}/`)}\n- Tools: ${p.tools.join(', ')}\n- Summary: ${p.summary}\n${p.bullets.map((b) => `- ${b}`).join('\n')}`).join('\n\n')}
+${PROJECTS.map((p) => `### ${p.name} (${p.period})\n- Case Study: ${url(`/projects/${p.slug}/`)}\n- Tools: ${p.tools.join(', ')}\n- Repository Status: ${p.repo ? p.repo : p.repoStatus}\n- Primary Reference: ${p.sourceUrl}\n- Summary: ${p.summary}\n${p.bullets.map((b) => `- ${b}`).join('\n')}`).join('\n\n')}
 
-## Frequently Asked Questions (AEO / GEO Knowledge Base)
-${FAQS.map((f) => `### ${f.q}\n${f.a}${f.more ? ' ' + f.more : ''}`).join('\n\n')}
+## Freelance Services (Available for freelance projects)
+- Roles: ${FREELANCE_ROLES.join(', ')}
+${FREELANCE_SERVICES.map((s) => `- ${s.title}: ${s.summary}`).join('\n')}
+- How to hire: email ${PERSON.email} with business goal, data description and deadline.
+
+## Freelance Services & Verified Client Review
+${CLIENT_REVIEWS.map((r) => `- **${r.clientLabel} — ${r.name} (${r.email})** | Rating: ${r.rating}/5 Stars | ${r.deliveryBadge}\n  - Project: ${r.projectTitle}\n  - Scope: ${r.scope.join(', ')}\n  - Feedback: ${r.summary}`).join('\n')}
+
+## Technical & Hiring Q&A
+${[...FAQS, ...FREELANCE_FAQS].map((f) => `### ${f.q}\n${f.a}${f.more ? ' ' + f.more : ''}`).join('\n\n')}
 `;
+
 const feed = () => `<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-  <title>Akhil Insights: Data Analytics &amp; BI Projects</title>
+  <title>Akhil Insights: Data Analytics &amp; BI Case Studies</title>
   <link>${url('/')}</link>
-  <description>Data analytics case studies by Akhil Shibu: SQL, Python, Power BI and Excel.</description>
+  <description>Data analytics case studies and SQL/Power BI technical guides by Akhil Shibu.</description>
   <language>en</language>
   <atom:link href="${url('/feed.xml')}" rel="self" type="application/rss+xml" />
 ${PROJECTS.map((p) => `  <item>\n    <title>${esc(p.name)}</title>\n    <link>${url(`/projects/${p.slug}/`)}</link>\n    <guid isPermaLink="true">${url(`/projects/${p.slug}/`)}</guid>\n    <description>${esc(p.summary)}</description>\n  </item>`).join('\n')}
@@ -1232,10 +1537,15 @@ ${ARTICLES.map((a) => `  <item>
 </channel>
 </rss>
 `;
+
 const notFound = () => {
-  const page = { path: '/404.html', title: 'Page not found | Akhil Insights', description: 'This page does not exist. Use the links below to visit the Akhil Insights home page, projects, about page or FAQ for data analytics case studies.' };
+  const page = {
+    path: '/404.html',
+    title: 'Page not found | Akhil Insights',
+    description: 'This page could not be found on Akhil Insights. Use the navigation links below to visit the home page, case studies, about page, resume, or FAQ.',
+  };
   return head(page, { graph: [websiteNode()] }).replace('<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">', '<meta name="robots" content="noindex">') + header('') + `
-  <main id="mainContent"><section class="container"><h1 class="section-title">Page not found</h1><p>Try the <a href="/">home page</a>, <a href="/projects/">projects</a>, <a href="/about/">about</a> or <a href="/faq/">FAQ</a>.</p></section></main>` + footer();
+  <main id="mainContent"><section class="container"><h1 class="section-title">Page not found</h1><p>Try the <a href="/">home page</a>, <a href="/projects/">case studies</a>, <a href="/about/">about page</a>, <a href="/resume/">resume</a>, or <a href="/faq/">FAQ</a>.</p></section></main>` + footer();
 };
 
 /* ------------------------------ run ------------------------------ */
@@ -1243,6 +1553,7 @@ await buildImages();
 write('index.html', homePage());
 write('about/index.html', aboutPage());
 write('projects/index.html', projectsIndex());
+write('freelance/index.html', freelancePage());
 write('resume/index.html', resumePage());
 write('articles/index.html', articlesIndex());
 for (const a of ARTICLES) write(`articles/${a.slug}/index.html`, articlePage(a));
@@ -1260,7 +1571,10 @@ write('manifest.json', JSON.stringify({
   name: 'Akhil Insights | Akhil Shibu, Data Analyst',
   short_name: 'Akhil Insights',
   description: PERSON.bio,
-  start_url: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#0284c7',
+  start_url: '/',
+  display: 'standalone',
+  background_color: '#ffffff',
+  theme_color: '#0284c7',
   icons: [{ src: '/assets/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/assets/icon-512.png', sizes: '512x512', type: 'image/png' }],
 }, null, 2) + '\n');
 
@@ -1270,5 +1584,3 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(`Build OK: ${Object.keys(PAGES).length} pages + sitemap, robots, llms, feed, images`);
-
-

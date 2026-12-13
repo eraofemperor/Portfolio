@@ -8,7 +8,6 @@
   Resume: https://www.akhilinsights.com/resume/
 
 /* SITE */
-  Standards: HTML5, CSS3, Pure TypeScript (ES2022), Schema.org JSON-LD
-  Optimization: Core Web Vitals (CWV), SEO, Answer Engine Optimization (AEO), Generative Engine Optimization (GEO), ATS Resume Architecture
-  LLM Context: https://www.akhilinsights.com/llms.txt & https://www.akhilinsights.com/llms-full.txt
+  Standards: HTML5, CSS3, TypeScript (ES2022), Schema.org JSON-LD
+  Architecture: Zero-framework static HTML, Core Web Vitals optimized, single-page ATS resume
   Domain: https://www.akhilinsights.com

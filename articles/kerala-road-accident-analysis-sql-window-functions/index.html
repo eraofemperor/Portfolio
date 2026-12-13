@@ -3,29 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How I Analyzed Kerala Road Accident Data with SQL</title>
-  <meta name="description" content="Step-by-step: how a fresher data analyst ranked 14 Kerala districts by fatal crashes with SQL window functions, RANK() OVER and a time-of-day comparison.">
-  <meta name="keywords" content="Akhil, Akhil Shibu, Who is Akhil Shibu, Akhil Insights, Akhil Shibu Data Analyst, Akhil Shibu Business Analyst, Akhil Shibu Power BI, Akhil Shibu Resume, Akhil Shibu Portfolio, Akhil Shibu Kerala, Akhil Shibu Thiruvananthapuram, Data Analyst Fresher Kerala, Fresher Data Analyst India, Business Intelligence Analyst Fresher, Entry Level Business Analyst, Power BI Developer Fresher, SQL Data Analyst, Python Data Cleaning, Advanced Excel Dashboard, Technopark Data Analyst, Infopark Kochi Data Analyst, MCA Data Analyst Fresher, DataSentrix">
+  <title>Kerala Road Accident Analysis with SQL Window Functions</title>
+  <meta name="description" content="Step-by-step SQL guide: reconciling 6 years (2020–2025) of Kerala Police accident PDFs into 114 rows and ranking volume vs. fatality rate with RANK().">
   <meta name="author" content="Akhil Shibu">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="geo.region" content="IN-KL">
   <meta name="geo.placename" content="Thiruvananthapuram, Kerala, India">
-  <meta name="geo.position" content="8.5241;76.9366">
-  <meta name="ICBM" content="8.5241, 76.9366">
   <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://www.akhilinsights.com/articles/kerala-road-accident-analysis-sql-window-functions/">
   <link rel="author" href="https://www.akhilinsights.com/about/">
   <link rel="me" href="https://github.com/eraofemperor">
   <link rel="me" href="https://www.linkedin.com/in/-akhilshibu">
-  <link rel="help" type="text/plain" title="LLM Context" href="/llms.txt">
   <link rel="icon" href="/assets/icon-192.png" type="image/png">
   <link rel="manifest" href="/manifest.json">
   <link rel="alternate" type="application/rss+xml" title="Akhil Insights RSS Feed" href="https://www.akhilinsights.com/feed.xml">
 
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Akhil Insights">
-  <meta property="og:title" content="How I Analyzed Kerala Road Accident Data with SQL">
-  <meta property="og:description" content="Step-by-step: how a fresher data analyst ranked 14 Kerala districts by fatal crashes with SQL window functions, RANK() OVER and a time-of-day comparison.">
+  <meta property="og:title" content="Kerala Road Accident Analysis with SQL Window Functions">
+  <meta property="og:description" content="Step-by-step SQL guide: reconciling 6 years (2020–2025) of Kerala Police accident PDFs into 114 rows and ranking volume vs. fatality rate with RANK().">
   <meta property="og:url" content="https://www.akhilinsights.com/articles/kerala-road-accident-analysis-sql-window-functions/">
   <meta property="og:image" content="https://www.akhilinsights.com/assets/akhil-og-image.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -34,8 +30,8 @@
   <meta property="og:image:alt" content="Akhil Shibu, Data Analyst and Power BI specialist from Kerala">
   <meta property="og:locale" content="en_IN">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="How I Analyzed Kerala Road Accident Data with SQL">
-  <meta name="twitter:description" content="Step-by-step: how a fresher data analyst ranked 14 Kerala districts by fatal crashes with SQL window functions, RANK() OVER and a time-of-day comparison.">
+  <meta name="twitter:title" content="Kerala Road Accident Analysis with SQL Window Functions">
+  <meta name="twitter:description" content="Step-by-step SQL guide: reconciling 6 years (2020–2025) of Kerala Police accident PDFs into 114 rows and ranking volume vs. fatality rate with RANK().">
   <meta name="twitter:image" content="https://www.akhilinsights.com/assets/akhil-og-image.jpg">
 
   <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -52,11 +48,7 @@
       "@id": "https://www.akhilinsights.com/#website",
       "url": "https://www.akhilinsights.com/",
       "name": "Akhil Insights",
-      "alternateName": [
-        "Akhil Shibu | Data Analytics & Business Intelligence",
-        "Akhil Shibu Portfolio",
-        "Akhil Data Analyst Portfolio"
-      ],
+      "alternateName": "Akhil Shibu Portfolio",
       "inLanguage": "en",
       "about": {
         "@id": "https://www.akhilinsights.com/#akhil"
@@ -66,15 +58,14 @@
       },
       "publisher": {
         "@id": "https://www.akhilinsights.com/#akhil"
-      },
-      "keywords": "Akhil, Akhil Shibu, Who is Akhil Shibu, Akhil Insights, Akhil Shibu Data Analyst, Akhil Shibu Business Analyst, Akhil Shibu Power BI, Akhil Shibu Resume, Akhil Shibu Portfolio, Akhil Shibu Kerala, Akhil Shibu Thiruvananthapuram, Data Analyst Fresher Kerala, Fresher Data Analyst India, Business Intelligence Analyst Fresher, Entry Level Business Analyst, Power BI Developer Fresher, SQL Data Analyst, Python Data Cleaning, Advanced Excel Dashboard, Technopark Data Analyst, Infopark Kochi Data Analyst, MCA Data Analyst Fresher, DataSentrix"
+      }
     },
     {
       "@type": "WebPage",
       "@id": "https://www.akhilinsights.com/articles/kerala-road-accident-analysis-sql-window-functions/#webpage",
       "url": "https://www.akhilinsights.com/articles/kerala-road-accident-analysis-sql-window-functions/",
-      "name": "How I Analyzed Kerala Road Accident Data with SQL",
-      "description": "Step-by-step: how a fresher data analyst ranked 14 Kerala districts by fatal crashes with SQL window functions, RANK() OVER and a time-of-day comparison.",
+      "name": "Kerala Road Accident Analysis with SQL Window Functions",
+      "description": "Step-by-step SQL guide: reconciling 6 years (2020–2025) of Kerala Police accident PDFs into 114 rows and ranking volume vs. fatality rate with RANK().",
       "inLanguage": "en",
       "isPartOf": {
         "@id": "https://www.akhilinsights.com/#website"
@@ -85,11 +76,10 @@
       "author": {
         "@id": "https://www.akhilinsights.com/#akhil"
       },
-      "dateModified": "2026-11-06",
+      "dateModified": "2026-12-13",
       "speakable": {
         "@type": "SpeakableSpecification",
         "cssSelector": [
-          ".speakable-text",
           ".answer-box",
           ".entity-statement"
         ]
@@ -106,19 +96,19 @@
       "familyName": "Shibu",
       "alternateName": [
         "Akhil",
-        "Akhil Shibu",
-        "Akhil Insights",
-        "Akhil Shibu Data Analyst",
-        "Akhil Shibu Business Analyst",
-        "Akhil Shibu Power BI",
-        "Akhil Shibu Kerala"
+        "Akhil Insights"
       ],
       "url": "https://www.akhilinsights.com/",
-      "image": "https://www.akhilinsights.com/assets/akhil-profile-500.jpg",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://www.akhilinsights.com/assets/akhil-profile-500.jpg",
+        "width": 500,
+        "height": 625
+      },
       "email": "akhilshibu03@gmail.com",
       "telephone": "+919061511805",
-      "jobTitle": "Fresher Data Analyst, Business Intelligence Analyst & Business Analyst",
-      "description": "Fresher Data Analyst, Business Analyst and Power BI specialist (MCA 2026, CGPA 8.48) from Kerala, India, working with SQL, Excel, Python and ETL pipelines.",
+      "jobTitle": "Fresher Data Analyst, Business Intelligence & Business Analyst",
+      "description": "Fresher Data Analyst, Business Intelligence Analyst, and Business Analyst (MCA 2026, CGPA 8.48, University of Kerala) skilled in SQL, Power BI, Python, and Microsoft Excel.",
       "nationality": {
         "@type": "Country",
         "name": "India"
@@ -186,53 +176,38 @@
       ],
       "knowsAbout": [
         "SQL",
-        "SQL joins",
-        "SQL subqueries",
-        "CTEs",
-        "SQL window functions",
-        "SQL for data analysis",
+        "SQL Window Functions",
+        "PostgreSQL",
+        "MySQL",
+        "SQLite",
         "Power BI",
         "DAX",
-        "Star Schema",
+        "Star Schema Modeling",
         "Power Query",
-        "KPI Dashboards",
         "Python",
-        "Python for data analysis",
         "Pandas",
         "NumPy",
         "Matplotlib",
         "Django",
+        "ECharts",
         "Microsoft Excel",
-        "Advanced Excel",
-        "Excel dashboards",
         "Pivot Tables",
-        "VLOOKUP",
         "XLOOKUP",
         "Google Sheets",
-        "ETL",
         "ETL Pipelines",
         "Data Cleaning",
         "Data Validation",
-        "Data Modeling",
         "Exploratory Data Analysis",
         "Statistical Analysis",
-        "Variance Analysis",
-        "Root Cause Analysis",
-        "Cohort Analysis",
-        "Data Storytelling",
-        "Data Visualization",
+        "Z-Score Outlier Detection",
+        "KPI Reporting",
         "Business Intelligence",
         "Business Analysis",
-        "KPI Reporting",
-        "MIS Reporting",
-        "PostgreSQL",
-        "MySQL",
-        "SQLite",
-        "ECharts",
         "REST API Testing",
-        "Postman",
-        "Functional Testing",
-        "Quality Assurance"
+        "Quality Assurance",
+        "Freelance Data Analysis",
+        "Freelance Business Analysis",
+        "Freelance Power BI Development"
       ],
       "sameAs": [
         "https://github.com/eraofemperor",
@@ -264,16 +239,16 @@
             "@type": "Country",
             "name": "India"
           },
-          "skills": "KPI reporting, Variance Analysis, Requirements Gathering, SQL, Power BI, Excel"
+          "skills": "KPI Reporting, Variance Analysis, Requirements Gathering, SQL, Power BI, Excel"
         },
         {
           "@type": "Occupation",
-          "name": "Power BI Developer",
+          "name": "Freelance Data Analyst",
           "occupationLocation": {
             "@type": "Country",
             "name": "India"
           },
-          "skills": "Power BI, DAX Measures, Power Query, Slicers, Interactive Dashboards"
+          "skills": "Data Cleaning, EDA, Statistical Analysis, Power BI, Excel Dashboards, Business Analysis"
         }
       ],
       "mainEntityOfPage": "https://www.akhilinsights.com/about/"
@@ -296,7 +271,7 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "How I analyzed Kerala road accident data with SQL window functions",
+          "name": "How I analyzed Kerala road accident data (2020–2025) with SQL window functions",
           "item": "https://www.akhilinsights.com/articles/kerala-road-accident-analysis-sql-window-functions/"
         }
       ]
@@ -304,10 +279,19 @@
     {
       "@type": "Article",
       "@id": "https://www.akhilinsights.com/articles/kerala-road-accident-analysis-sql-window-functions/#article",
-      "headline": "How I analyzed Kerala road accident data with SQL window functions",
-      "description": "Step-by-step: how a fresher data analyst ranked 14 Kerala districts by fatal crashes with SQL window functions, RANK() OVER and a time-of-day comparison.",
+      "headline": "How I analyzed Kerala road accident data (2020–2025) with SQL window functions",
+      "description": "Step-by-step SQL guide: reconciling 6 years (2020–2025) of Kerala Police accident PDFs into 114 rows and ranking volume vs. fatality rate with RANK().",
+      "articleSection": "SQL & Public Safety Analytics",
+      "keywords": "SQL window functions, RANK() OVER, Kerala Police road accident statistics, fatality rate analysis, SQL CTE",
+      "wordCount": 574,
+      "isAccessibleForFree": true,
       "inLanguage": "en",
-      "image": "https://www.akhilinsights.com/assets/akhil-og-image.jpg",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://www.akhilinsights.com/assets/akhil-og-image.jpg",
+        "width": 1200,
+        "height": 630
+      },
       "author": {
         "@id": "https://www.akhilinsights.com/#akhil"
       },
@@ -315,7 +299,7 @@
         "@id": "https://www.akhilinsights.com/#akhil"
       },
       "datePublished": "2026-11-01",
-      "dateModified": "2026-11-06",
+      "dateModified": "2026-12-13",
       "mainEntityOfPage": "https://www.akhilinsights.com/articles/kerala-road-accident-analysis-sql-window-functions/"
     }
   ]
@@ -337,6 +321,7 @@
         <li><a class="nav-link" href="/">Home</a></li>
         <li><a class="nav-link" href="/about/">About</a></li>
         <li><a class="nav-link" href="/projects/">Projects</a></li>
+        <li><a class="nav-link" href="/freelance/">Freelance</a></li>
         <li><a class="nav-link active" aria-current="page" href="/articles/">Articles</a></li>
         <li><a class="nav-link" href="/faq/">FAQ</a></li>
         <li><a class="nav-link" href="/about/#contact">Contact</a></li>
@@ -346,72 +331,112 @@
   </header>
 
   <main id="mainContent">
-    <nav class="breadcrumb container" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/articles/">Articles</a></li><li aria-current="page">How I analyzed Kerala road accident data with SQL window functions</li></ol></nav>
+    <nav class="breadcrumb container" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/articles/">Articles</a></li><li aria-current="page">How I analyzed Kerala road accident data (2020–2025) with SQL window functions</li></ol></nav>
     <article class="container case-study">
       <header class="section-header">
-        <span class="section-tag">Article</span>
-        <h1 class="section-title">How I analyzed Kerala road accident data with SQL window functions</h1>
-        <p class="answer-box speakable-text">To analyze road accident data with SQL window functions, clean the crash records, count fatal crashes per district, then rank districts with RANK() OVER. A second query compares night and day crashes. On 34,500+ Kerala records this showed Thiruvananthapuram and Ernakulam hold 29.1% of fatal crashes.</p>
-        <p class="note">By <a href="/about/">Akhil Shibu</a>, fresher data analyst &middot; Published 2026-11-01</p>
+        <span class="section-tag">SQL &amp; Public Safety Analytics</span>
+        <h1 class="section-title">How I analyzed Kerala road accident data (2020–2025) with SQL window functions</h1>
+        <p class="answer-box speakable-text">To analyze multi-year road accident reports with SQL window functions, clean and reconcile the district-year table first, compute fatality rate as (Deaths / Accidents) * 100 inside a CTE, then apply parallel RANK() OVER clauses for crash volume and fatality rate. On 2020–2025 Kerala Police data (114 rows), this exposed Palakkad ranking sixth in volume yet first in fatality rate at 12.3 deaths per 100 crashes.</p>
+        <p class="note">By <a href="/about/">Akhil Shibu</a> &middot; Published <time datetime="2026-11-01">2026-11-01</time> &middot; Updated <time datetime="2026-12-13">2026-12-13</time></p>
       </header>
       <h2>What question was I trying to answer?</h2>
-      <p>Where and when do the deadliest road accidents happen in Kerala? Without a district and time-of-day breakdown, safety effort is spread evenly instead of aimed at the highest-risk places and hours. I used public MoRTH crash data covering all 14 districts.</p>
+      <p>Ranking districts purely by total road accidents directs traffic enforcement toward the most populated urban areas, but misses corridors where crashes are far deadlier. Using six years (2020–2025) of official district-wise road accident PDF reports published by the <a href="https://keralapolice.gov.in/road-accidents" target="_blank" rel="noopener noreferrer">Kerala Police Road Accidents portal</a>, I wanted to compare total accident volume against <strong>fatality rate per 100 accidents</strong> across Kerala.</p>
 
-      <h2>Step 1: How do you clean accident data before running SQL?</h2>
-      <p>Profile the schema first. In this dataset the main problems were missing values and inconsistent district names. I standardised the names with Pandas and Excel so that one district is never counted as two. Ranking dirty labels gives wrong rankings, so cleaning always comes before the query.</p>
+      <h2>Metric definitions</h2>
+      <ul class="principles">
+        <li><strong>Fatality Rate (per 100 accidents):</strong> <code>(SUM(deaths) / SUM(total_accidents)) * 100</code>. Measures crash lethality independent of total traffic volume.</li>
+        <li><strong>Six-Year Growth (%):</strong> <code>((value_2025 - value_2020) / value_2020) * 100</code>. Tracks whether fatalities grew at the same pace as total crashes from 2020 to 2025.</li>
+        <li><strong>Top-5 Concentration Share (%):</strong> Share of total state accidents occurring inside the five highest-volume districts.</li>
+      </ul>
 
-      <h2>Step 2: How do you rank districts with RANK() OVER?</h2>
-      <p>Aggregate fatal crashes per district, then add a window function. Unlike <code>GROUP BY</code> alone, a window function ranks rows without collapsing them, so each district keeps its own row.</p>
-      <pre><code>-- Illustrative query (column names simplified)
-SELECT district,
-       COUNT(*) AS fatal_crashes,
-       RANK() OVER (ORDER BY COUNT(*) DESC) AS fatal_rank
-FROM crashes
-WHERE severity = 'Fatal'
-GROUP BY district;</code></pre>
+      <h2>Step 1: Cleaning six years of Kerala Police PDFs into 114 rows</h2>
+      <p>Annual police PDFs often split major districts into City and Rural police jurisdictions and vary naming conventions across reporting years. Before running SQL, I extracted all six yearly tables with Python and Pandas, normalized district identifiers into a consistent 114-row district-year dataset, and reconciled every yearly sum against the official source PDF totals so zero records were dropped or double-counted.</p>
 
-      <h2>Step 3: How do you compare night and day crashes?</h2>
-      <p>Use a <code>CASE</code> expression to label each crash as night (20:00 to 04:00) or day, then compare the share of crashes that were fatal in each window. Dividing the night share by the day share gives the fatality severity ratio.</p>
-      <pre><code>SELECT CASE WHEN crash_hour &gt;= 20 OR crash_hour &lt; 4
-            THEN 'Night' ELSE 'Day' END AS time_window,
-       AVG(CASE WHEN severity = 'Fatal' THEN 1.0 ELSE 0 END) AS fatal_share
-FROM crashes
-GROUP BY 1;</code></pre>
+      <h2>Step 2: Ranking volume vs. fatality rate with RANK() OVER</h2>
+      <p>A plain <code>GROUP BY</code> aggregates totals, whereas <a href="https://www.postgresql.org/docs/current/tutorial-window.html" target="_blank" rel="noopener noreferrer">SQL window functions</a> (<code>RANK() OVER</code>) let you compare multiple rankings side by side on the exact same district row without collapsing detail:</p>
+      <pre><code>-- Reconciled 2020–2025 Kerala Police district-year table (114 rows)
+WITH district_summary AS (
+  SELECT
+    district,
+    SUM(total_accidents) AS accidents_6yr,
+    SUM(deaths)          AS deaths_6yr,
+    ROUND(100.0 * SUM(deaths) / NULLIF(SUM(total_accidents), 0), 1) AS fatality_rate_per_100
+  FROM kerala_road_accidents
+  WHERE report_year BETWEEN 2020 AND 2025
+  GROUP BY district
+)
+SELECT
+  district,
+  accidents_6yr,
+  deaths_6yr,
+  fatality_rate_per_100,
+  RANK() OVER (ORDER BY accidents_6yr DESC)         AS volume_rank,
+  RANK() OVER (ORDER BY fatality_rate_per_100 DESC) AS fatality_rate_rank
+FROM district_summary
+ORDER BY fatality_rate_rank;</code></pre>
 
-      <h2>What did the analysis show?</h2>
-      <p>Thiruvananthapuram and Ernakulam together account for 29.1% of fatal crashes, and crashes between 20:00 and 04:00 have a fatality severity ratio 64.2% higher than the rest of the day. These counts are not adjusted for traffic volume or population, so they show where deaths concentrate, not which roads are riskiest per vehicle.</p>
-      <p>The district results were then visualised as Power BI heat maps with time-of-day slicers. Read the full write-up in the <a href="/projects/kerala-road-accident-analysis/">Kerala road accident analysis case study</a>.</p>
+      <h2>Step 3: Measuring the 2020–2025 volume vs. fatality divergence</h2>
+      <p>A second window query using <code>LAG() OVER (ORDER BY report_year)</code> and baseline comparison against 2020 tracks year-over-year acceleration across the six-year span:</p>
+      <pre><code>WITH yearly AS (
+  SELECT
+    report_year,
+    SUM(total_accidents) AS accidents,
+    SUM(deaths)          AS deaths
+  FROM kerala_road_accidents
+  GROUP BY report_year
+)
+SELECT
+  report_year,
+  accidents,
+  deaths,
+  ROUND(100.0 * (accidents - FIRST_VALUE(accidents) OVER (ORDER BY report_year))
+        / FIRST_VALUE(accidents) OVER (ORDER BY report_year), 1) AS accidents_vs_2020_pct,
+  ROUND(100.0 * (deaths - FIRST_VALUE(deaths) OVER (ORDER BY report_year))
+        / FIRST_VALUE(deaths) OVER (ORDER BY report_year), 1) AS deaths_vs_2020_pct
+FROM yearly
+ORDER BY report_year;</code></pre>
 
-      <h2>About the author: Akhil Shibu</h2>
-      <p><strong><a href="/about/">Akhil Shibu</a></strong> (MCA 2026, CGPA 8.48, University of Kerala) is a Data Analyst, Business Intelligence Analyst, and Business Analyst from Thiruvananthapuram, Kerala, India. Explore his <a href="/projects/">analytics case studies</a> or <a href="/resume/">ATS-friendly single-page resume</a>.</p>
+      <h2>What did the analysis reveal?</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Metric (2020–2025)</th><th>Verified Finding</th><th>Analytical Takeaway</th></tr></thead>
+        <tbody>
+          <tr><td>Total accident growth (2020 to 2025)</td><td><strong>+79%</strong></td><td>Sharp volume rebound post-2020 lockdowns</td></tr>
+          <tr><td>Total fatality growth (2020 to 2025)</td><td><strong>+25%</strong></td><td>Deaths rose much slower than total crashes</td></tr>
+          <tr><td>Top 5 districts share of accidents</td><td><strong>39%</strong></td><td>Volume concentrates heavily in five districts</td></tr>
+          <tr><td>Palakkad fatality rate</td><td><strong>12.3 deaths per 100</strong></td><td>#1 highest lethality despite ranking #6 in volume</td></tr>
+        </tbody>
+      </table></div>
+      <p>These district SQL tables fed directly into an interactive Power BI dashboard with KPI cards, year-over-year trend visuals, a district map, and drill-downs. Read the full methodology and source links in the <a href="/projects/kerala-road-accident-analysis/">Kerala Road Accident Analytics (2020–2025) case study</a>.</p>
 
-      <h2>Related</h2>
+      <h2>Related reading</h2>
       <ul class="related">
-        <li><a href="/projects/kerala-road-accident-analysis/">Kerala road accident analysis case study</a></li>
+        <li><a href="/projects/kerala-road-accident-analysis/">Kerala Road Accident Analytics (2020–2025) case study</a></li>
         <li><a href="/articles/build-power-bi-dashboard-from-scratch/">How to build a Power BI dashboard from scratch</a></li>
         <li><a href="/articles/data-analyst-fresher-skills-checklist/">What skills does a data analyst fresher need?</a></li>
-        <li><a href="/about/#contact">Hire Akhil Shibu as a data analyst</a></li>
+        <li><a href="/articles/how-to-hire-a-freelance-data-analyst/">How to hire a freelance data analyst: a practical checklist for clients</a></li>
+        <li><a href="/about/">About Akhil Shibu</a> &middot; <a href="/resume/">ATS Resume</a></li>
       </ul>
     </article>
   </main>
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div><strong>Akhil Shibu</strong> &middot; Fresher Data Analyst & Business Analyst (Power BI, SQL)</div>
+      <div><strong>Akhil Shibu</strong> &middot; Fresher Data Analyst, Business Intelligence & Business Analyst</div>
       <nav class="footer-nav" aria-label="Footer Navigation">
         <a href="/about/">About Akhil Shibu</a>
         <a href="/resume/">Online resume</a>
-        <a href="/projects/">Data analyst portfolio projects</a>
+        <a href="/projects/">Case studies</a>
+        <a href="/freelance/">Hire a Freelance Data Analyst</a>
         <a href="/articles/">Articles</a>
-        <a href="/projects/kerala-road-accident-analysis/">Kerala road accident analysis</a>
-        <a href="/projects/datasentrix/">Datasentrix</a>
-        <a href="/projects/bike-sales-dashboard/">Bike sales dashboard</a>
-        <a href="/faq/">FAQ</a>
-        <a href="https://github.com/eraofemperor" rel="me noopener">GitHub</a>
-        <a href="https://www.linkedin.com/in/-akhilshibu" rel="me noopener">LinkedIn</a>
+        <a href="/projects/kerala-road-accident-analysis/">Kerala Road Accident Analytics</a>
+        <a href="/projects/datasentrix/">DataSentrix</a>
+        <a href="/projects/bike-sales-dashboard/">Bike Sales Dashboard</a>
+        <a href="/faq/">FAQ &amp; Glossary</a>
+        <a href="https://github.com/eraofemperor" rel="me noopener noreferrer" target="_blank">GitHub</a>
+        <a href="https://www.linkedin.com/in/-akhilshibu" rel="me noopener noreferrer" target="_blank">LinkedIn</a>
       </nav>
       <div>&copy; <span id="currentYear">2026</span> Akhil Shibu. All rights reserved.</div>
     </div>
-    <div class="container"><p class="entity-statement">Akhil Shibu is a fresher Data Analyst and Business Analyst (MCA 2026, CGPA 8.48) from Thiruvananthapuram, Kerala, India, skilled in SQL, Power BI, Excel and Python.</p></div>
+    <div class="container"><p class="entity-statement">Akhil Shibu is a fresher Data Analyst and Business Analyst (MCA 2026, CGPA 8.48) from Thiruvananthapuram, Kerala, India, specializing in SQL, Power BI, Excel, and Python.</p></div>
   </footer>
   <a class="mobile-cta" href="/assets/Akhil_Shibu_Data_Analyst_CV.pdf" download>Download resume (PDF)</a>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

@@ -126,16 +126,16 @@ export class DataVisualizer3D {
     const offset = ((gridSize - 1) * spacing) / 2;
 
     const sampleMetrics = [
-      { label: 'Ernakulam High-Fatality Cluster', metric: 'Kerala Road Safety', value: 3.64 },
-      { label: 'Thiruvananthapuram Density', metric: 'Urban Accidents', value: 3.82 },
-      { label: 'Datasentrix Validation Yield', metric: 'ETL Pipeline', value: 4.25 },
-      { label: 'Bike Sales Road Tier Margin', metric: 'Retail Profitability', value: 4.10 },
-      { label: 'Kollam Highway Corridors', metric: 'Geospatial Telemetry', value: 3.51 },
-      { label: 'Mountain Category Growth', metric: 'Commercial Volume', value: 3.90 },
-      { label: 'Z-Score Anomaly Rejection', metric: 'Data Hygiene', value: 2.80 },
-      { label: 'Nighttime Severity Spike', metric: '20:00-04:00 Window', value: 4.50 },
-      { label: 'Window Function Lag Delta', metric: 'SQL Optimization', value: 3.15 },
-      { label: 'Deloitte Simulation Score', metric: 'Client Reporting', value: 4.40 }
+      { label: 'Palakkad Fatality Rate', metric: 'Deaths per 100 Crashes', value: 12.3 },
+      { label: 'Kerala 6-Year Crash Growth', metric: '2020–2025 Volume (%)', value: 79.0 },
+      { label: 'Kerala 6-Year Death Growth', metric: '2020–2025 Fatalities (%)', value: 25.0 },
+      { label: 'Top 5 Districts Crash Share', metric: 'Kerala Police Data (%)', value: 39.0 },
+      { label: 'DataSentrix Benchmark Load', metric: 'Tested Rows (K)', value: 200.0 },
+      { label: 'Bike Sales North America', metric: 'Total Income Share (%)', value: 57.0 },
+      { label: 'Bike Sales Pacific Region', metric: 'Total Income Share (%)', value: 22.0 },
+      { label: 'Bachelors Bike Buyers', metric: 'Education Segment (%)', value: 31.0 },
+      { label: 'Age 30–40 Peak Activity', metric: 'Segment Average', value: 31.2 },
+      { label: 'Reconciled Police Rows', metric: '6-Year District Records', value: 114.0 }
     ];
 
     const boxGeo = new THREE.BoxGeometry(0.85, 1, 0.85);

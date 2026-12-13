@@ -1,31 +1,32 @@
 # Akhil Insights — Akhil Shibu (Data Analyst, Business Intelligence & Business Analyst)
 
-> Akhil Shibu (also searched as Akhil and founder of Akhil Insights) is an Indian Data Analyst, Business Intelligence Analyst, and Business Analyst from Thiruvananthapuram, Kerala. An MCA graduate from the University of Kerala (2026, CGPA 8.48), he specialises in SQL, Power BI, Microsoft Excel, Python, automated ETL data cleaning, and KPI dashboarding.
+> Akhil Shibu is a fresher Data Analyst, Business Intelligence Analyst, and Business Analyst from Thiruvananthapuram, Kerala, India. An MCA graduate from the University of Kerala (2026, CGPA 8.48), he specializes in SQL, Power BI, Microsoft Excel, Python, automated ETL data cleaning, and KPI dashboarding.
 
-## Who is Akhil Shibu?
-- **Full Name**: Akhil Shibu (also searched as "Akhil" and "Akhil Insights")
-- **Roles**: Data Analyst, Junior Data Analyst, Data Analyst Trainee, Business Intelligence (BI) Analyst, Business Analyst, Associate Business Analyst, Power BI Developer, SQL Data Analyst, MIS & Reporting Analyst, Data Quality Analyst
+## Profile Summary
+- **Full Name**: Akhil Shibu (Portfolio: "Akhil Insights")
+- **Target Roles**: Data Analyst, Junior Data Analyst, Data Analyst Trainee, Business Intelligence (BI) Analyst, Business Analyst, Associate Business Analyst, Power BI Developer, SQL Data Analyst, MIS & Reporting Analyst, Data Quality Analyst, Freelance Data Analyst, Freelance Business Analyst, Freelance Power BI Developer
 - **Education**: MCA (2024–2026, Overall CGPA 8.48) & BCA (2021–2024, Overall CGPA 7.4), CHMM College for Advanced Studies, University of Kerala
-- **Location**: Akhilandom, Puthukkari, Chirayinkeezhu, Thiruvananthapuram, Kerala, India
+- **Location**: Thiruvananthapuram, Kerala, India
 - **Open To**: Thiruvananthapuram (Technopark), Kochi / Ernakulam (Infopark), Kozhikode (Cyberpark), Bengaluru (Bangalore), Chennai, Hyderabad, Pune, Mumbai, Delhi NCR, Remote Worldwide
 
 ## Core Pages
-- [Home — Akhil Insights](https://www.akhilinsights.com/): Portfolio overview, highlights, methodology, skills and role availability.
-- [About Akhil Shibu](https://www.akhilinsights.com/about/): Full biography, internships, MCA/BCA credentials, certificates and contact details.
-- [Single-Page ATS Resume (HTML)](https://www.akhilinsights.com/resume/): Complete resume of Akhil Shibu in semantic HTML.
-- [Single-Page ATS Resume (PDF)](https://www.akhilinsights.com/assets/Akhil_Shibu_Data_Analyst_CV.pdf): Downloadable A4 PDF resume.
-- [FAQ — Answers about Akhil Shibu](https://www.akhilinsights.com/faq/): Direct answers to recruiter, technical and hiring questions.
-- [Full LLM Reference](https://www.akhilinsights.com/llms-full.txt): Complete expanded skills, experience, projects and Q&A corpus for AI engines.
+- [Home — Akhil Insights](https://www.akhilinsights.com/): Portfolio overview, verified project highlights, skills, and methodology.
+- [About Akhil Shibu](https://www.akhilinsights.com/about/): Full biography, internships, education, certificates, and contact details.
+- [Freelance Data Analyst & Business Analyst Services](https://www.akhilinsights.com/freelance/): Freelance data cleaning, EDA, statistical analysis, business analysis, Power BI and Excel dashboards; rated 5/5 by the first client, Vineesh Nath. Hire by email: akhilshibu03@gmail.com.
+- [Single-Page ATS Resume (HTML)](https://www.akhilinsights.com/resume/): Complete semantic HTML resume.
+- [Single-Page ATS Resume (PDF)](https://www.akhilinsights.com/assets/Akhil_Shibu_Data_Analyst_CV.pdf): Downloadable 1-page A4 PDF resume.
+- [Technical & Hiring FAQ](https://www.akhilinsights.com/faq/): 12 formula-backed answers plus a 10-term analytics glossary.
 
-## Projects
-- [Road Accident Analytics (2020–2025)](https://www.akhilinsights.com/projects/kerala-road-accident-analysis/) (Python, SQL, Power BI, Microsoft Excel, Pandas): Statistical investigation of 34,500+ traffic crash records across all 14 Kerala districts, pinpointing high-fatality districts and night-time risk.
-- [DataSentrix: Data Analytics Platform](https://www.akhilinsights.com/projects/datasentrix/) (Python, Django, PostgreSQL, Pandas, ECharts, Matplotlib, API, SQLite): A web-based data analytics platform tested on a 200,000-row dataset with defined data cleaning rules, KPI metrics, charts and AI-assisted insights.
-- [Bike Sales Analysis](https://www.akhilinsights.com/projects/bike-sales-dashboard/) (Microsoft Excel, Pivot Tables, Power Query, XLOOKUP, Slicers, KPI Cards): Cleaned Kaggle bike sales dataset and created an interactive Excel dashboard showing how commute distance, education and geography drive purchase behavior.
+## Case Studies (Verified Figures)
+- [Road Accident Analytics (2020–2025)](https://www.akhilinsights.com/projects/kerala-road-accident-analysis/) (Python, SQL, Power BI, Microsoft Excel, Pandas): Six-year (2020–2025) district-wise analysis of official Kerala Police road accident PDFs reconciled into a 114-row SQL and Power BI model comparing volume against fatality rate. [Source: https://keralapolice.gov.in/road-accidents]
+- [DataSentrix: Data Analytics Platform](https://www.akhilinsights.com/projects/datasentrix/) (Python, Django, PostgreSQL, Pandas, ECharts, Matplotlib, API, SQLite): Web-based Python and Django data analytics platform tested on a 200,000-row dataset with automated cleaning rules (duplicates, missing values, outliers), KPI metrics, ECharts/Matplotlib visuals, and AI-assisted insights. [Source: https://pandas.pydata.org/docs/user_guide/missing_data.html]
+- [Bike Sales Analysis](https://www.akhilinsights.com/projects/bike-sales-dashboard/) (Microsoft Excel, Pivot Tables, Power Query, XLOOKUP, Slicers, KPI Cards): Interactive Microsoft Excel dashboard analyzing 1,000 Kaggle customer records (56.36M total income), showing how region, commute distance, education, and age drive bike purchases. [Repo: https://github.com/eraofemperor/Bike-Sales-Excel-Dashboard]
 
-## Articles
-- [How I analyzed Kerala road accident data with SQL window functions](https://www.akhilinsights.com/articles/kerala-road-accident-analysis-sql-window-functions/): Step-by-step: how a fresher data analyst ranked 14 Kerala districts by fatal crashes with SQL window functions, RANK() OVER and a time-of-day comparison.
-- [How to build a Power BI dashboard from scratch](https://www.akhilinsights.com/articles/build-power-bi-dashboard-from-scratch/): A practical six-step guide to building a Power BI dashboard from scratch: KPIs, data cleaning, star schema, DAX measures, slicers and validation.
-- [What skills does a data analyst fresher need?](https://www.akhilinsights.com/articles/data-analyst-fresher-skills-checklist/): The skills a data analyst fresher needs: Excel, SQL joins and CTEs, Power BI, Python, statistics and data storytelling, plus projects that prove them.
+## Technical Articles
+- [How I analyzed Kerala road accident data (2020–2025) with SQL window functions](https://www.akhilinsights.com/articles/kerala-road-accident-analysis-sql-window-functions/): Step-by-step SQL guide: reconciling 6 years (2020–2025) of Kerala Police accident PDFs into 114 rows and ranking volume vs. fatality rate with RANK().
+- [How to build a Power BI dashboard from scratch](https://www.akhilinsights.com/articles/build-power-bi-dashboard-from-scratch/): Six-step Power BI guide with real star-schema modeling, DAX fatality-rate formulas, slicer design, and source-total reconciliation from live projects.
+- [What skills does a data analyst fresher need?](https://www.akhilinsights.com/articles/data-analyst-fresher-skills-checklist/): Evidence-backed fresher data analyst checklist: Excel, SQL CTEs and window functions, Power BI DAX, Python Pandas cleaning, statistics, and proof projects.
+- [How to hire a freelance data analyst: a practical checklist for clients](https://www.akhilinsights.com/articles/how-to-hire-a-freelance-data-analyst/): A practical checklist for hiring a freelance data analyst or business analyst: scope, data access, deliverables, quality checks and what to ask first.
 
 ## Official Links & Contact
 - Website: https://www.akhilinsights.com

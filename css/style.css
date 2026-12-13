@@ -759,6 +759,29 @@ section {
   font-weight: 600;
 }
 
+.status-prerelease {
+  background: var(--bg-surface-elevated);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  font-weight: 600;
+}
+
+.status-soon {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  font-weight: 600;
+}
+
+.btn-soon {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px dashed #f59e0b;
+  cursor: default;
+  pointer-events: none;
+  justify-content: center;
+}
+
 .project-title {
   font-size: 1.35rem;
   margin-bottom: 0.75rem;
@@ -1405,7 +1428,8 @@ section {
    Multi-page components: breadcrumbs, prose, tables, case studies, FAQ <details>
    ========================================================================== */
 .breadcrumb { padding-top: 1.5rem; font-size: 0.8rem; font-family: var(--font-mono); }
-.breadcrumb ol { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; color: var(--text-muted); }
+.breadcrumb ol { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; color: var(--text-muted); }
+.breadcrumb li { display: inline-flex; align-items: center; min-height: 44px; }
 .breadcrumb li + li::before { content: "/"; margin-right: 0.4rem; color: var(--text-dim); }
 .breadcrumb [aria-current] { color: var(--text-main); }
 .breadcrumb + section, .breadcrumb + article { padding-top: 2rem; }
@@ -1444,7 +1468,8 @@ thead th { background: var(--bg-surface-elevated); color: var(--text-main); font
 .cred-sub { color: var(--accent-primary) !important; font-family: var(--font-mono); font-weight: 600; font-size: 0.85rem !important; }
 
 .case-figure { margin: 1.5rem 0; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; }
-.case-figure svg { display: block; max-width: 100%; height: auto; }
+.case-figure svg, .case-figure img { display: block; max-width: 100%; height: auto; border-radius: var(--radius-sm); }
+.case-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
 .figure-scroll { overflow-x: auto; }
 .case-figure figcaption { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.6rem; }
 
@@ -1503,10 +1528,13 @@ section { padding: var(--section-y) 0; }
 .site-header { box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04); }
 .brand-badge { width: 36px; height: 36px; background: none; border: 0; padding: 0; border-radius: 10px; }
 .brand-badge svg { display: block; }
-.nav-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.8rem; font-size: 0.9rem; }
-.nav-cta { min-height: 44px; font-family: var(--font-sans); font-size: 0.875rem; padding: 0 1rem; }
+.nav-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.6rem; font-size: 0.875rem; white-space: nowrap; }
+.nav-cta { min-height: 44px; font-family: var(--font-sans); font-size: 0.85rem; padding: 0 0.9rem; white-space: nowrap; }
 .nav-link.active { position: relative; }
-.nav-link.active::after { content: ""; position: absolute; left: 0.8rem; right: 0.8rem; bottom: 4px; height: 2px; border-radius: 2px; background: var(--accent-primary); }
+.nav-link.active::after { content: ""; position: absolute; left: 0.6rem; right: 0.6rem; bottom: 4px; height: 2px; border-radius: 2px; background: var(--accent-primary); }
+@media (max-width: 1080px) {
+  .brand-sub { display: none; }
+}
 
 /* Hero */
 .hero-section { padding-top: clamp(2rem, 1rem + 3vw, 3.5rem); padding-bottom: var(--sp-4); }
@@ -1635,6 +1663,147 @@ section { padding: var(--section-y) 0; }
 @media (prefers-reduced-motion: reduce) {
   .js .reveal { opacity: 1; translate: none; transition: none; }
   .project-card:hover, .hero-findings:hover, .btn:hover { transform: none; }
+}
+
+/* ==========================================================================
+   Freelance Services & Client Reviews
+   ========================================================================== */
+.reviews-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+.review-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--cta);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.review-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.review-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.review-score {
+  margin-left: 0.45rem;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.review-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.review-title {
+  font-size: 1.25rem;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.review-quote {
+  margin: 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--border-medium);
+}
+
+.review-quote p {
+  font-size: 1rem;
+  color: var(--text-main);
+  line-height: 1.65;
+  margin: 0;
+}
+
+.review-card .tech-pills {
+  margin: 0.2rem 0;
+}
+
+.review-author {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.review-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-primary), var(--secondary));
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.review-author-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.review-author-info strong {
+  color: var(--text-main);
+  font-size: 0.95rem;
+}
+
+.review-author-info a {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.review-author-info a:hover {
+  color: var(--accent-primary);
+  text-decoration: underline;
+}
+
+.service-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.service-summary {
+  font-size: 0.9rem;
+  color: var(--text-body);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.service-list {
+  margin: 0.15rem 0 0 1.15rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.875rem;
+  color: var(--text-main);
 }
 
 /* ==========================================================================
@@ -1871,12 +2040,25 @@ section { padding: var(--section-y) 0; }
 }
 
 .resume-seo-supplement {
-  padding-top: 1rem;
+  padding-top: 0;
+  padding-bottom: 1.5rem;
 }
-.resume-seo-supplement .prose h3 {
-  font-size: 1.05rem;
-  margin: 1.25rem 0 0.5rem;
+.resume-quick-bar {
+  max-width: 860px;
+  margin: 0 auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.4rem;
+}
+.resume-quick-title {
+  font-size: 1rem;
+  margin-bottom: 0.35rem;
   color: var(--text-main);
+}
+.resume-quick-bar p {
+  font-size: 0.9rem;
+  margin: 0;
 }
 
 @media screen and (max-width: 768px) {
