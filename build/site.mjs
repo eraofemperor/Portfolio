@@ -13,14 +13,15 @@ export const GOOGLE_VERIFICATION = '';
 export const YANDEX_VERIFICATION = '';
 // IndexNow key (public by design): served at /<key>.txt so Bing/Yahoo/Yandex can verify ownership.
 export const INDEXNOW_KEY = '7c1f4a9e2b5d48a0b3e6f91d5c2a8e47';
-export const BUILD_DATE = new Date().toISOString().slice(0, 10);
+// Verified publication date of the downloadable PDF resume (updated only when resume content changes).
+export const PDF_LASTMOD = '2026-12-14';
 
 export const PERSON = {
   name: 'Akhil Shibu',
   givenName: 'Akhil',
   familyName: 'Shibu',
   brand: 'Akhil Insights',
-  alternateNames: ['Akhil', 'Akhil Insights'],
+  alternateNames: ['Akhil'],
   role: 'Fresher Data Analyst, Business Intelligence & Business Analyst',
   bio: 'Fresher Data Analyst, Business Intelligence Analyst, and Business Analyst (MCA 2026, CGPA 8.48, University of Kerala) skilled in SQL, Power BI, Python, and Microsoft Excel.',
   // Concise entity statement shown in the site footer and llms.txt.
@@ -222,7 +223,7 @@ export const CLIENT_REVIEWS = [
   {
     clientLabel: '1st Client',
     name: 'Vineesh Nath',
-    email: 'vine303@gmail.com',
+    clientRole: 'Freelance Client · End-to-End Business Analysis & Power BI Project',
     rating: 5,
     projectTitle: 'End-to-End Business Analysis & Power BI Dashboard',
     deliveryBadge: 'Delivered on time',
@@ -287,7 +288,7 @@ export const PROJECTS = [
     metrics: [['57% income', 'North America share (Pacific 22%)'], ['31% buyers', 'Bachelors segment (1,000 records)']],
     bullets: [
       'Cleaned a Kaggle dataset and built Pivot Tables, charts, and an interactive Excel dashboard to analyse sales patterns.',
-      'Found North America drives ~57% of income and Pacific ~22%; analysed how commute distance and education affect bike purchases.',
+      'Found North America drives 57% of income and Pacific 22%; analysed how commute distance and education affect bike purchases.',
     ],
     repo: 'https://github.com/eraofemperor/Bike-Sales-Excel-Dashboard',
     repoLabel: 'GitHub Repository',
@@ -336,14 +337,14 @@ const F = {
   },
   zscore: {
     q: 'How does Z-score outlier detection work in automated data cleaning?',
-    a: 'A Z-score measures how many standard deviations a numeric value sits from the column mean using z = (x - mean) / std_dev. In DataSentrix, records exceeding a configured Z-score threshold are isolated and flagged for review rather than silently deleted, protecting KPI averages from data-entry errors while keeping an audit trail.',
-    more: 'Tracking how many records pass or get flagged defines the pipeline validation yield.',
+    a: 'A Z-score measures how many standard deviations a numeric value sits from the column mean using z = (x - μ) / σ. In DataSentrix, records exceeding the |z| > 3.0 threshold are isolated and flagged for review rather than silently deleted, protecting KPI averages while tracking pipeline Validation Yield (%).',
+    more: 'See the full five-rule verification matrix on the DataSentrix case study.',
     link: ['/projects/datasentrix/', 'DataSentrix automated data quality platform'],
   },
   datasentrixTesting: {
     q: 'What is DataSentrix and how was its 200,000-row data quality testing performed?',
-    a: 'DataSentrix is a web-based data analytics platform built by Akhil Shibu with Python, Django, PostgreSQL, Pandas, ECharts, and Matplotlib. It automates schema checks, duplicate removal, missing-value handling, and Z-score outlier detection. Akhil tested it on a 200,000-row dataset and verified metric accuracy via functional testing against an existing analytics tool.',
-    more: 'It also generates interactive charts, KPI summaries, and AI-assisted insights from uploaded files.',
+    a: 'DataSentrix is a Python, Django, PostgreSQL, and Pandas analytics platform built by Akhil Shibu. Tested on a 200,000-row dataset across schema validation, null-key checks, deduplication, Z-score outlier isolation, and KPI parity rules, every aggregate metric and chart series was functionally verified against an existing benchmark tool.',
+    more: 'It generates cleaned outputs, KPI metrics, ECharts and Matplotlib visuals, and AI-assisted insights.',
     link: ['/projects/datasentrix/', 'DataSentrix case study'],
   },
   pbiVsExcel: {
@@ -372,7 +373,7 @@ const F = {
   },
   resumeContact: {
     q: 'How can recruiters view Akhil Shibu’s ATS resume or get in touch?',
-    a: 'Recruiters can read Akhil Shibu’s single-page ATS resume at akhilinsights.com/resume/ or download the print-ready A4 PDF directly. For interviews, full-time openings, or BI reporting work, email akhilshibu03@gmail.com or connect via LinkedIn (linkedin.com/in/-akhilshibu) and GitHub (github.com/eraofemperor). Phone contact is listed on the resume page.',
+    a: 'Recruiters can view Akhil Shibu’s single-page ATS resume at akhilinsights.com/resume/ or download the print-ready A4 PDF directly. For interviews, full-time openings, or BI projects, email akhilshibu03@gmail.com or connect via his verified LinkedIn profile (https://www.linkedin.com/in/-akhilshibu) and GitHub (https://github.com/eraofemperor). Phone contact is on the resume.',
     more: 'The online HTML resume and downloadable A4 PDF are generated from the same source so they stay identical.',
     link: ['/resume/', 'single-page ATS resume'],
   },
@@ -399,64 +400,74 @@ export const HOME_FAQS = [F.fatalityRate, F.pbiPortfolio, F.datasentrixTesting, 
 export const PAGES = {
   home: {
     path: '/',
+    lastmod: '2026-12-14',
     title: 'Akhil Shibu | Data Analyst & Freelance Power BI Developer',
     description:
       'Akhil Shibu (MCA 2026, CGPA 8.48): data analyst and business analyst in Kerala, open to jobs and freelance projects. SQL, Power BI, Python, Excel.',
   },
   about: {
     path: '/about/',
+    lastmod: '2026-12-14',
     title: 'About Akhil Shibu | Data Analyst & MCA Graduate, Kerala',
     description:
       'Biography, education (MCA 8.48, BCA 7.4), QA and Python/Django internships, skills, and certificates of Data Analyst Akhil Shibu in Kerala.',
   },
   projects: {
     path: '/projects/',
+    lastmod: '2026-12-13',
     title: 'Data Analytics Case Studies | SQL, Power BI & Python',
     description:
       'End-to-end analytics case studies by Akhil Shibu: Kerala Police road accident analysis (2020–2025), DataSentrix ETL platform, and Bike Sales Excel.',
   },
   'kerala-road-accident-analysis': {
     path: '/projects/kerala-road-accident-analysis/',
+    lastmod: '2026-12-14',
     title: 'Kerala Road Accident Analytics (2020–2025) | SQL & BI',
     description:
       'Analysis of 6 years (2020–2025) of Kerala Police district-wise road accident PDFs: +79% crashes, +25% deaths, and Palakkad at 12.3 deaths per 100.',
   },
   datasentrix: {
     path: '/projects/datasentrix/',
+    lastmod: '2026-12-14',
     title: 'DataSentrix: Python & Django Data Analytics Platform',
     description:
       'DataSentrix is a Python, Django and PostgreSQL analytics platform tested on 200,000 rows with automated cleaning, Z-score outliers and KPI charts.',
   },
   'bike-sales-dashboard': {
     path: '/projects/bike-sales-dashboard/',
+    lastmod: '2026-12-13',
     title: 'Bike Sales Excel Dashboard: Power Query & Pivot Analysis',
     description:
       'Interactive Excel dashboard of 1,000 Kaggle customer records (56.36M income): North America drives 57%, Pacific 22%, and Bachelors buyers 31%.',
   },
   resume: {
     path: '/resume/',
+    lastmod: '2026-12-14',
     title: 'Akhil Shibu Resume | Data Analyst (SQL, Power BI, Excel)',
     description:
       'Single-page ATS resume of Akhil Shibu (MCA 2026, CGPA 8.48): SQL, Power BI, Python, Excel, QA & Django internships, and three analytics projects.',
   },
   faq: {
     path: '/faq/',
+    lastmod: '2026-12-14',
     title: 'Data Analytics FAQ & Glossary | Akhil Shibu Portfolio',
     description:
       'Answers on SQL window functions, Power BI star schemas, Kerala accident fatality rates, DataSentrix ETL validation, and hiring Akhil Shibu.',
   },
   articles: {
     path: '/articles/',
+    lastmod: '2026-12-14',
     title: 'Data Analytics Articles: SQL, Power BI & Python Guides',
     description:
       'Practical technical guides by Akhil Shibu on SQL window functions, building Power BI dashboards from scratch, and fresher data analyst skills.',
   },
   freelance: {
     path: '/freelance/',
+    lastmod: '2026-12-14',
     title: 'Freelance Data Analyst & Business Analyst | Akhil Shibu',
     description:
       'Hire freelance data analyst and freelance business analyst Akhil Shibu for data cleaning, EDA, Power BI and Excel dashboards. Rated 5/5 by a client.',
   },
 };
 
-for (const a of ARTICLES) PAGES['article-' + a.slug] = { path: a.path, title: a.title, description: a.description };
+for (const a of ARTICLES) PAGES['article-' + a.slug] = { path: a.path, lastmod: a.updated || a.published, title: a.title, description: a.description };

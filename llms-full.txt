@@ -1,6 +1,10 @@
-# Akhil Shibu (Akhil Insights) — Complete Entity, Resume & Case Study Reference
+# Akhil Insights — Complete Reference for Akhil Shibu
 
 > Akhil Shibu is a fresher Data Analyst, Business Intelligence Analyst, and Business Analyst from Thiruvananthapuram, Kerala, India. An MCA graduate from the University of Kerala (2026, CGPA 8.48), he specializes in SQL, Power BI, Microsoft Excel, Python, automated ETL data cleaning, and KPI dashboarding.
+
+## Entity Separation
+- **Person**: Akhil Shibu (also referred to as "Akhil")
+- **Website / Brand**: Akhil Insights (https://www.akhilinsights.com)
 
 ## Summary
 Akhil Shibu is an MCA graduate from Kerala University (2026, CGPA: 8.48) with hands-on experience in data analysis, data cleaning, ETL pipelines, SQL, Python, Power BI, and Microsoft Excel. Skilled in extracting and processing data from PDF reports, performing exploratory data analysis (EDA), building interactive KPI dashboards, and validating data quality. Developed DataSentrix, a data analytics platform tested on a 200,000-row dataset. Also experienced in API testing and functional testing through internships. Seeking opportunities as a Data Analyst, Business Intelligence Analyst, Business Analyst, Power BI Developer, or SQL Analyst.
@@ -56,7 +60,10 @@ Akhil Shibu is an MCA graduate from Kerala University (2026, CGPA: 8.48) with ha
 - Primary Reference: https://www.kaggle.com/datasets?search=bike+buyers
 - Summary: Interactive Microsoft Excel dashboard analyzing 1,000 Kaggle customer records (56.36M total income), showing how region, commute distance, education, and age drive bike purchases.
 - Cleaned a Kaggle dataset and built Pivot Tables, charts, and an interactive Excel dashboard to analyse sales patterns.
-- Found North America drives ~57% of income and Pacific ~22%; analysed how commute distance and education affect bike purchases.
+- Found North America drives 57% of income and Pacific 22%; analysed how commute distance and education affect bike purchases.
+- **Kerala Police (2020–2025) Schema & DAX**: Normalized columns (`district`, `report_year`, `total_accidents`, `deaths`, `fatality_rate_per_100`) with SQL `RANK() OVER` window rankings and Power BI `DIVIDE([Total Deaths], [Total Accidents], 0) * 100` DAX measures.
+- **DataSentrix Five-Rule Test Suite (200,000 rows)**: Verified schema and numeric-type validation, null primary-key removal with Validation Yield (%) logging, exact deduplication, Z-score outlier isolation (`|z| > 3.0`), and KPI/chart parity against an existing analytics benchmark tool.
+- **Bike Sales Excel Verified Breakdown**: 1,000 records, 56,360,000 total income, 1,442 total car users, North America 57% income share, Pacific 22%, Bachelors 31% vs. Partial High School 8%, Male 511 vs. Female 489, 0–1 Miles top commute segment, Age 30–40 peak (31.2 avg).
 
 ## Freelance Services (Available for freelance projects)
 - Roles: Freelance Data Analyst, Freelance Business Analyst, Freelance Power BI Developer, Freelance Excel Dashboard Expert, Freelance Data Cleaning & EDA
@@ -67,7 +74,7 @@ Akhil Shibu is an MCA graduate from Kerala University (2026, CGPA: 8.48) with ha
 - How to hire: email akhilshibu03@gmail.com with business goal, data description and deadline.
 
 ## Freelance Services & Verified Client Review
-- **1st Client — Vineesh Nath (vine303@gmail.com)** | Rating: 5/5 Stars | Delivered on time
+- **1st Client — Vineesh Nath** (Freelance Client · End-to-End Business Analysis & Power BI Project) | Rating: 5/5 Stars | Delivered on time
   - Project: End-to-End Business Analysis & Power BI Dashboard
   - Scope: Data Cleaning, Exploratory Data Analysis (EDA), Statistical Analysis, Business Analysis, Power BI Dashboard
   - Feedback: Satisfied with Akhil Shibu’s end-to-end business analysis delivery—from raw data cleaning, exploratory data analysis (EDA), and statistical analysis through to an interactive Power BI dashboard, all completed accurately and delivered on time.
@@ -89,10 +96,10 @@ A strong Power BI portfolio project starts with one clear decision, shows repeat
 Pair each core tool with a verifiable, end-to-end project rather than listing skill badges. Prove Excel with interactive Pivot Tables, Power Query, and XLOOKUP dashboards; SQL with CTEs and window-function rankings; Power BI with DAX star schemas; and Python with repeatable Pandas data-cleaning rules tested on large multi-thousand-row datasets. Publishing source links, clear formulas, and concrete findings gives recruiters objective proof.
 
 ### How does Z-score outlier detection work in automated data cleaning?
-A Z-score measures how many standard deviations a numeric value sits from the column mean using z = (x - mean) / std_dev. In DataSentrix, records exceeding a configured Z-score threshold are isolated and flagged for review rather than silently deleted, protecting KPI averages from data-entry errors while keeping an audit trail. Tracking how many records pass or get flagged defines the pipeline validation yield.
+A Z-score measures how many standard deviations a numeric value sits from the column mean using z = (x - μ) / σ. In DataSentrix, records exceeding the |z| > 3.0 threshold are isolated and flagged for review rather than silently deleted, protecting KPI averages while tracking pipeline Validation Yield (%). See the full five-rule verification matrix on the DataSentrix case study.
 
 ### What is DataSentrix and how was its 200,000-row data quality testing performed?
-DataSentrix is a web-based data analytics platform built by Akhil Shibu with Python, Django, PostgreSQL, Pandas, ECharts, and Matplotlib. It automates schema checks, duplicate removal, missing-value handling, and Z-score outlier detection. Akhil tested it on a 200,000-row dataset and verified metric accuracy via functional testing against an existing analytics tool. It also generates interactive charts, KPI summaries, and AI-assisted insights from uploaded files.
+DataSentrix is a Python, Django, PostgreSQL, and Pandas analytics platform built by Akhil Shibu. Tested on a 200,000-row dataset across schema validation, null-key checks, deduplication, Z-score outlier isolation, and KPI parity rules, every aggregate metric and chart series was functionally verified against an existing benchmark tool. It generates cleaned outputs, KPI metrics, ECharts and Matplotlib visuals, and AI-assisted insights.
 
 ### When should a team use a Microsoft Excel dashboard versus Power BI?
 Use Microsoft Excel with Power Query, Pivot Tables, XLOOKUP, and slicers for smaller datasets (under ~100,000 rows) and portable workbook sharing across business teams. Choose Power BI when combining multi-table star schemas, complex DAX measures, scheduled refreshes, and interactive map or drill-down reporting across larger organizational audiences. Compare the Bike Sales Excel workbook with the Kerala Road Accident Power BI dashboard.
@@ -107,7 +114,7 @@ Akhil Shibu is open to full-time, trainee, and freelance roles as a Data Analyst
 Akhil Shibu completed his MCA (2024–2026, Overall CGPA 8.48) and BCA (2021–2024, Overall CGPA 7.4) at CHMM College for Advanced Studies, University of Kerala. He completed internships as a Quality Assurance Intern at Kerala Sellers (manual, functional, and Postman API testing) and Python/Django Intern at Digital Product Solutions (project Evalora). He also holds Google AI Essentials (Coursera) and Prompt Engineering (Infosys Springboard) certificates.
 
 ### How can recruiters view Akhil Shibu’s ATS resume or get in touch?
-Recruiters can read Akhil Shibu’s single-page ATS resume at akhilinsights.com/resume/ or download the print-ready A4 PDF directly. For interviews, full-time openings, or BI reporting work, email akhilshibu03@gmail.com or connect via LinkedIn (linkedin.com/in/-akhilshibu) and GitHub (github.com/eraofemperor). Phone contact is listed on the resume page. The online HTML resume and downloadable A4 PDF are generated from the same source so they stay identical.
+Recruiters can view Akhil Shibu’s single-page ATS resume at akhilinsights.com/resume/ or download the print-ready A4 PDF directly. For interviews, full-time openings, or BI projects, email akhilshibu03@gmail.com or connect via his verified LinkedIn profile (https://www.linkedin.com/in/-akhilshibu) and GitHub (https://github.com/eraofemperor). Phone contact is on the resume. The online HTML resume and downloadable A4 PDF are generated from the same source so they stay identical.
 
 ### What does a freelance data analyst do?
 A freelance data analyst cleans raw data, explores it to find patterns, applies statistical analysis, and presents results as dashboards or reports for a client’s business question, working project by project instead of as a full-time employee. Akhil Shibu offers this end to end, from data cleaning and EDA to Power BI dashboards.

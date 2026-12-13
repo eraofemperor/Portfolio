@@ -14,6 +14,7 @@ export const ARTICLES = [
     section: 'SQL & Public Safety Analytics',
     keywords: ['SQL window functions', 'RANK() OVER', 'Kerala Police road accident statistics', 'fatality rate analysis', 'SQL CTE'],
     published: '2026-11-01',
+    updated: '2026-12-13',
     answer:
       'To analyze multi-year road accident reports with SQL window functions, clean and reconcile the district-year table first, compute fatality rate as (Deaths / Accidents) * 100 inside a CTE, then apply parallel RANK() OVER clauses for crash volume and fatality rate. On 2020–2025 Kerala Police data (114 rows), this exposed Palakkad ranking sixth in volume yet first in fatality rate at 12.3 deaths per 100 crashes.',
     related: ['/projects/kerala-road-accident-analysis/', 'Kerala Road Accident Analytics (2020–2025) case study'],
@@ -96,6 +97,7 @@ ORDER BY report_year;</code></pre>
     section: 'Power BI & Business Intelligence',
     keywords: ['Power BI dashboard', 'star schema', 'DAX measures', 'Power Query', 'KPI reconciliation'],
     published: '2026-11-01',
+    updated: '2026-12-13',
     answer:
       'To build a Power BI dashboard from scratch, define the business decision and KPIs first, clean source data in Power Query or Python, model tables as a star schema, write explicit DAX measures such as DIVIDE() rates and YoY growth, add focused visuals with slicers, and reconcile every KPI card against source totals before publishing.',
     related: ['/projects/kerala-road-accident-analysis/', 'Kerala Road Accident Analytics Power BI case study'],
@@ -141,6 +143,7 @@ RETURN
     section: 'Analytics Career & Methods',
     keywords: ['fresher data analyst skills', 'SQL joins CTEs window functions', 'Power BI DAX', 'Python Pandas data cleaning', 'Excel Pivot Tables XLOOKUP'],
     published: '2026-11-01',
+    updated: '2026-12-13',
     answer:
       'A fresher data analyst needs six core capabilities backed by verifiable project evidence: Microsoft Excel (Power Query, Pivot Tables, XLOOKUP), SQL (joins, CTEs, window functions), a BI tool like Power BI (star schema and DAX), Python with Pandas for repeatable data cleaning, applied statistics (rates, variance, Z-scores), and concise stakeholder storytelling.',
     related: ['/projects/', 'Data analytics case studies portfolio'],
@@ -180,6 +183,7 @@ RETURN
     section: 'Freelance & Hiring Guides',
     keywords: ['hire freelance data analyst', 'freelance business analyst', 'freelance Power BI developer', 'data cleaning freelancer', 'freelance data analyst India'],
     published: '2026-12-14',
+    updated: '2026-12-14',
     answer:
       'To hire a freelance data analyst, write down the business question and the decision it supports, prepare a sample of your data, agree the deliverables (cleaned dataset, analysis summary, dashboard) and the deadline, and ask how the analyst will check results against your source data. Reviewing past work and client feedback before you start reduces risk.',
     related: ['/freelance/', 'Freelance data analyst and business analyst services'],

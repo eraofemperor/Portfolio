@@ -76,7 +76,7 @@
       "author": {
         "@id": "https://www.akhilinsights.com/#akhil"
       },
-      "dateModified": "2026-12-13",
+      "dateModified": "2026-12-14",
       "speakable": {
         "@type": "SpeakableSpecification",
         "cssSelector": [
@@ -95,8 +95,7 @@
       "givenName": "Akhil",
       "familyName": "Shibu",
       "alternateName": [
-        "Akhil",
-        "Akhil Insights"
+        "Akhil"
       ],
       "url": "https://www.akhilinsights.com/",
       "image": {
@@ -282,13 +281,21 @@
       "name": "DataSentrix: Data Analytics Platform",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
+      "featureList": [
+        "Schema & Data-Type Validation",
+        "Null Primary-Key Removal & Validation Yield Tracking",
+        "Exact Duplicate Detection",
+        "Z-Score Statistical Outlier Isolation (|z| > 3.0)",
+        "KPI Summaries & Interactive Apache ECharts / Matplotlib Visualizations",
+        "AI-Assisted Insights"
+      ],
       "description": "DataSentrix is a web-based data analytics platform built with Python, Django, PostgreSQL, Pandas, ECharts, and Matplotlib. It automates dataset uploads, repeatable data-quality cleaning (duplicates, missing values, Z-score outliers), KPI summaries, interactive charts, and AI-assisted insights. It was tested on a 200,000-row dataset and verified via functional testing against an existing benchmark tool.",
       "citation": "https://pandas.pydata.org/docs/user_guide/missing_data.html",
       "url": "https://www.akhilinsights.com/projects/datasentrix/",
       "creator": {
         "@id": "https://www.akhilinsights.com/#akhil"
       },
-      "dateModified": "2026-12-13",
+      "dateModified": "2026-12-14",
       "keywords": "Python, Django, PostgreSQL, Pandas, ECharts, Matplotlib, API, SQLite, data cleaning in Python, ETL pipeline, automated data validation, Z-score outlier detection, Django analytics platform"
     },
     {
@@ -369,6 +376,20 @@
       <h2>Verified results</h2>
       <div class="table-wrap"><table><thead><tr><th>Measure</th><th>Verified Result</th></tr></thead><tbody><tr><td>Benchmark scale tested</td><td><strong>200,000 rows processed end-to-end</strong></td></tr><tr><td>Automated quality rules</td><td><strong>Duplicates, missing values / null keys, Z-score outliers</strong></td></tr><tr><td>Accuracy verification</td><td><strong>Functional parity checked against an existing analytics tool</strong></td></tr><tr><td>Outputs generated</td><td><strong>Cleaned dataset, KPI metrics, ECharts/Matplotlib visuals, AI-assisted insights</strong></td></tr></tbody></table></div>
       
+      <h2>Automated data-quality test suite &amp; benchmark matrix</h2>
+      <p>To prevent silent metric drift across large uploads, every cleaning rule was structured as an independent check and verified functionally across a <strong>200,000-row dataset</strong> against an established analytics reference tool:</p>
+      <div class="table-wrap"><table>
+        <caption>Five-stage functional test suite verified on 200,000 rows</caption>
+        <thead><tr><th>Test Stage</th><th>Quality Condition Checked</th><th>Verification Method</th></tr></thead>
+        <tbody>
+          <tr><td>01 · Schema &amp; Type Check</td><td>Expected column structure and numeric type coercion before transform</td><td>Automated ingestion validation across tabular uploads</td></tr>
+          <tr><td>02 · Missing &amp; Null Keys</td><td>Drops records lacking required primary keys and logs excluded count</td><td>Audit of <code>Validation Yield (%)</code> retained vs. dropped counts</td></tr>
+          <tr><td>03 · Exact Deduplication</td><td>Identifies repeated rows so group counts and KPI sums never double-count</td><td>Row-count and group-sum comparison post-deduplication</td></tr>
+          <tr><td>04 · Z-Score Outliers (<code>|z| &gt; 3.0</code>)</td><td>Flags statistical outliers for inspection rather than silent row deletion</td><td>Distribution check comparing mean/std before vs. after flagging</td></tr>
+          <tr><td>05 · KPI &amp; Chart Parity</td><td>Summary metrics, ECharts/Matplotlib series, and DB persistence (PostgreSQL/SQLite)</td><td>End-to-end functional output check vs. existing analytics tool</td></tr>
+        </tbody>
+      </table></div>
+
       <h2>Core quality definitions &amp; validation snippet</h2>
       <ul class="principles">
         <li><strong>Z-Score Outlier Flag:</strong> <code>z = (x - μ) / σ</code>. Observations beyond <code>|z| &gt; 3.0</code> are flagged for review rather than silently erased, preserving auditability.</li>
@@ -386,6 +407,10 @@ def run_quality_pipeline(df, key_col, numeric_col, z_threshold=3.0):
         df["is_outlier"] = False
     yield_pct = round(100.0 * len(df) / max(raw_count, 1), 2)
     return df, {"raw_rows": raw_count, "clean_rows": len(df), "yield_pct": yield_pct}</code></pre>
+
+      <h2>Verification scope &amp; publication status</h2>
+      <p>The platform and its five-rule test suite are verified for functional accuracy on a 200,000-row dataset. Source code and live deployment are currently marked <strong>Soon to be live</strong>; sub-second runtime benchmarks are intentionally omitted until the repository and reproducible benchmark script are publicly tagged.</p>
+
       <h2>Technical references</h2>
       <ul class="related">
         <li>Data cleaning methodology: <a href="https://pandas.pydata.org/docs/user_guide/missing_data.html" target="_blank" rel="noopener noreferrer">Pandas Official Working with Missing Data Guide</a></li>

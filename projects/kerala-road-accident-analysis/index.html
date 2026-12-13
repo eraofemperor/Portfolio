@@ -76,7 +76,7 @@
       "author": {
         "@id": "https://www.akhilinsights.com/#akhil"
       },
-      "dateModified": "2026-12-13",
+      "dateModified": "2026-12-14",
       "speakable": {
         "@type": "SpeakableSpecification",
         "cssSelector": [
@@ -95,8 +95,7 @@
       "givenName": "Akhil",
       "familyName": "Shibu",
       "alternateName": [
-        "Akhil",
-        "Akhil Insights"
+        "Akhil"
       ],
       "url": "https://www.akhilinsights.com/",
       "image": {
@@ -286,7 +285,7 @@
       "creator": {
         "@id": "https://www.akhilinsights.com/#akhil"
       },
-      "dateModified": "2026-12-13",
+      "dateModified": "2026-12-14",
       "keywords": "Python, SQL, Power BI, Microsoft Excel, Pandas, Kerala road accident analysis, Kerala Police road accident statistics, SQL window functions, Power BI dashboard, fatality rate per 100 accidents"
     },
     {
@@ -374,7 +373,21 @@
       <h2>How is "Fatality Rate per 100 Accidents" defined?</h2>
       <p><strong>Fatality Rate per 100 Accidents</strong> measures crash lethality independent of traffic volume: <code>(Total Deaths / Total Accidents) * 100</code>. Comparing this rate against total crash rank revealed why <strong>Palakkad</strong> recorded Kerala's highest fatality rate (<strong>12.3 per 100</strong>) despite sitting <strong>6th in total accident volume</strong>—signaling severe highway crash dynamics that volume-only reporting hides.</p>
 
-      <h2>SQL &amp; DAX patterns used in the analysis</h2>
+      <h2>Dataset structure, schema &amp; reconciliation scope</h2>
+      <p>Each annual Kerala Police report publishes aggregated district-level summary tables rather than individual crash incident logs. Extracting six consecutive annual PDF reports (<strong>2020–2025</strong>) and standardizing City vs. Rural jurisdiction labels across reporting years produced a clean <strong>114-row district-year table</strong>—with every annual total reconciled directly against the published source tables so zero cases or deaths were dropped or double-counted.</p>
+      <div class="table-wrap"><table>
+        <caption>Normalized 114-row schema specification (2020–2025)</caption>
+        <thead><tr><th>Column / Metric</th><th>Type</th><th>Definition &amp; Validation Rule</th></tr></thead>
+        <tbody>
+          <tr><td><code>district</code></td><td>Text</td><td>Standardized Kerala Police district identifier harmonized across all 6 PDF years</td></tr>
+          <tr><td><code>report_year</code></td><td>Integer</td><td>Reporting year spanning 2020 through 2025</td></tr>
+          <tr><td><code>total_accidents</code></td><td>Integer</td><td>Annual reported crash count; reconciled against official state PDF totals</td></tr>
+          <tr><td><code>deaths</code></td><td>Integer</td><td>Annual fatal casualties; reconciled against official state PDF totals</td></tr>
+          <tr><td><code>fatality_rate_per_100</code></td><td>Decimal</td><td>Derived severity metric: <code>(deaths / total_accidents) * 100</code> (Palakkad: 12.3)</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>SQL window functions &amp; Power BI DAX measures</h2>
       <pre><code>-- SQL: Side-by-side volume rank vs. fatality-rate rank (PostgreSQL / ANSI SQL)
 WITH district_totals AS (
   SELECT district,
@@ -390,6 +403,17 @@ SELECT district, accidents, deaths, fatality_rate,
        RANK() OVER (ORDER BY fatality_rate DESC) AS fatality_rate_rank
 FROM district_totals
 ORDER BY fatality_rate_rank;</code></pre>
+      <pre><code>-- Power BI DAX: Explicit measures over normalized star schema
+Total Accidents = SUM ( Fact_Accidents[Total_Accidents] )
+Total Deaths = SUM ( Fact_Accidents[Deaths] )
+Fatality Rate per 100 = DIVIDE ( [Total Deaths], [Total Accidents], 0 ) * 100</code></pre>
+
+      <h2>Scope &amp; analytical limitations</h2>
+      <ul class="principles">
+        <li><strong>Aggregated annual counts:</strong> Source PDFs publish district-year totals rather than crash-level GPS coordinates or hourly timestamps.</li>
+        <li><strong>Unadjusted exposure:</strong> Counts and fatality rates are not normalized by district population, road length, or vehicle-kilometers traveled.</li>
+        <li><strong>2020 lockdown baseline:</strong> The +79% accident rise vs. +25% death rise from 2020 to 2025 partly reflects suppressed 2020 mobility followed by post-lockdown traffic recovery.</li>
+      </ul>
 
       <h2>Sources &amp; technical references</h2>
       <ul class="related">

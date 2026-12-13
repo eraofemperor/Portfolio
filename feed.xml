@@ -5,47 +5,55 @@
   <link>https://www.akhilinsights.com/</link>
   <description>Data analytics case studies and SQL/Power BI technical guides by Akhil Shibu.</description>
   <language>en</language>
+  <lastBuildDate>Mon, 14 Dec 2026 00:00:00 GMT</lastBuildDate>
   <atom:link href="https://www.akhilinsights.com/feed.xml" rel="self" type="application/rss+xml" />
   <item>
     <title>Road Accident Analytics (2020–2025)</title>
     <link>https://www.akhilinsights.com/projects/kerala-road-accident-analysis/</link>
     <guid isPermaLink="true">https://www.akhilinsights.com/projects/kerala-road-accident-analysis/</guid>
+    <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
     <description>Six-year (2020–2025) district-wise analysis of official Kerala Police road accident PDFs reconciled into a 114-row SQL and Power BI model comparing volume against fatality rate.</description>
   </item>
   <item>
     <title>DataSentrix: Data Analytics Platform</title>
     <link>https://www.akhilinsights.com/projects/datasentrix/</link>
     <guid isPermaLink="true">https://www.akhilinsights.com/projects/datasentrix/</guid>
+    <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
     <description>Web-based Python and Django data analytics platform tested on a 200,000-row dataset with automated cleaning rules (duplicates, missing values, outliers), KPI metrics, ECharts/Matplotlib visuals, and AI-assisted insights.</description>
   </item>
   <item>
     <title>Bike Sales Analysis</title>
     <link>https://www.akhilinsights.com/projects/bike-sales-dashboard/</link>
     <guid isPermaLink="true">https://www.akhilinsights.com/projects/bike-sales-dashboard/</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
     <description>Interactive Microsoft Excel dashboard analyzing 1,000 Kaggle customer records (56.36M total income), showing how region, commute distance, education, and age drive bike purchases.</description>
   </item>
   <item>
     <title>How I analyzed Kerala road accident data (2020–2025) with SQL window functions</title>
     <link>https://www.akhilinsights.com/articles/kerala-road-accident-analysis-sql-window-functions/</link>
     <guid isPermaLink="true">https://www.akhilinsights.com/articles/kerala-road-accident-analysis-sql-window-functions/</guid>
+    <pubDate>Sun, 01 Nov 2026 00:00:00 GMT</pubDate>
     <description>Step-by-step SQL guide: reconciling 6 years (2020–2025) of Kerala Police accident PDFs into 114 rows and ranking volume vs. fatality rate with RANK().</description>
   </item>
   <item>
     <title>How to build a Power BI dashboard from scratch</title>
     <link>https://www.akhilinsights.com/articles/build-power-bi-dashboard-from-scratch/</link>
     <guid isPermaLink="true">https://www.akhilinsights.com/articles/build-power-bi-dashboard-from-scratch/</guid>
+    <pubDate>Sun, 01 Nov 2026 00:00:00 GMT</pubDate>
     <description>Six-step Power BI guide with real star-schema modeling, DAX fatality-rate formulas, slicer design, and source-total reconciliation from live projects.</description>
   </item>
   <item>
     <title>What skills does a data analyst fresher need?</title>
     <link>https://www.akhilinsights.com/articles/data-analyst-fresher-skills-checklist/</link>
     <guid isPermaLink="true">https://www.akhilinsights.com/articles/data-analyst-fresher-skills-checklist/</guid>
+    <pubDate>Sun, 01 Nov 2026 00:00:00 GMT</pubDate>
     <description>Evidence-backed fresher data analyst checklist: Excel, SQL CTEs and window functions, Power BI DAX, Python Pandas cleaning, statistics, and proof projects.</description>
   </item>
   <item>
     <title>How to hire a freelance data analyst: a practical checklist for clients</title>
     <link>https://www.akhilinsights.com/articles/how-to-hire-a-freelance-data-analyst/</link>
     <guid isPermaLink="true">https://www.akhilinsights.com/articles/how-to-hire-a-freelance-data-analyst/</guid>
+    <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
     <description>A practical checklist for hiring a freelance data analyst or business analyst: scope, data access, deliverables, quality checks and what to ask first.</description>
   </item>
 </channel>

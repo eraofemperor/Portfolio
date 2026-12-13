@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import {
   DOMAIN,
-  BUILD_DATE,
+  PDF_LASTMOD,
   PERSON,
   PROJECTS,
   FAQS,
@@ -163,7 +163,7 @@ const webPageNode = (page, type = 'WebPage', speakableSelectors = null) => {
     isPartOf: { '@id': url('/#website') },
     about: { '@id': url('/#akhil') },
     author: { '@id': url('/#akhil') },
-    dateModified: BUILD_DATE,
+    dateModified: page.lastmod,
   };
   if (speakableSelectors && speakableSelectors.length) {
     node.speakable = {
@@ -200,12 +200,14 @@ const NAV = [
   ['/about/#contact', 'Contact'],
 ];
 
-function head(page, { graph, preload = '', ogType = 'website', ogImage = '/assets/akhil-og-image.jpg', ogAlt = 'Akhil Shibu, Data Analyst and Power BI specialist from Kerala' }) {
+function head(page, { graph, preload = '', ogType = 'website', ogImage = '/assets/akhil-og-image.jpg', ogAlt = 'Akhil Shibu, Data Analyst and Power BI specialist from Kerala', articleMeta = null }) {
   if (page.title.length > 60) errors.push(`Title >60 (${page.title.length}): ${page.title}`);
   if (page.description.length > 155 || page.description.length < 135) errors.push(`Description ${page.description.length} chars (want 135-155): ${page.path}`);
   const profileMeta = ogType === 'profile'
-    ? `\n  <meta property="profile:first_name" content="${PERSON.givenName}">\n  <meta property="profile:last_name" content="${PERSON.familyName}">\n  <meta property="profile:username" content="akhilshibu">`
-    : '';
+    ? `\n  <meta property="profile:first_name" content="${PERSON.givenName}">\n  <meta property="profile:last_name" content="${PERSON.familyName}">`
+    : ogType === 'article' && articleMeta
+      ? `\n  <meta property="article:author" content="${PERSON.name}">\n  <meta property="article:published_time" content="${articleMeta.published}">\n  <meta property="article:modified_time" content="${articleMeta.modified}">`
+      : '';
   const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 2);
   return `<!DOCTYPE html>
 <html lang="en">
@@ -437,7 +439,7 @@ const reviewCard = (r) => {
             <span class="review-avatar" aria-hidden="true">${esc(initials)}</span>
             <div class="review-author-info">
               <strong>${esc(r.name)}</strong>
-              <a href="mailto:${esc(r.email)}">${esc(r.email)}</a>
+              <span class="review-role">${esc(r.clientRole)}</span>
             </div>
           </footer>
         </article>`;
@@ -660,7 +662,8 @@ function aboutPage() {
           <div class="table-wrap"><table class="facts-table">
             <caption>Akhil Shibu &mdash; Profile &amp; Career Quick Facts</caption>
             <tbody>
-              <tr><th scope="row">Full name</th><td><strong>Akhil Shibu</strong> (Portfolio: <em>Akhil Insights</em>)</td></tr>
+              <tr><th scope="row">Full name</th><td><strong>Akhil Shibu</strong> (also referred to as <em>Akhil</em>)</td></tr>
+              <tr><th scope="row">Portfolio site</th><td><a href="/">Akhil Insights</a> (${DOMAIN})</td></tr>
               <tr><th scope="row">Target roles</th><td>${esc(PERSON.targetRoles.join(', '))}</td></tr>
               <tr><th scope="row">Core stack</th><td>SQL (PostgreSQL, MySQL, SQLite), Power BI (DAX, Star Schema), Microsoft Excel (Power Query, Pivot Tables, XLOOKUP), Python (Pandas, NumPy, Matplotlib, Django)</td></tr>
               <tr><th scope="row">Education</th><td>MCA (2024&ndash;2026, CGPA 8.48) &amp; BCA (2021&ndash;2024, CGPA 7.4), CHMM College for Advanced Studies, University of Kerala</td></tr>
@@ -787,7 +790,21 @@ const CASES = {
     extra: `<h2>How is "Fatality Rate per 100 Accidents" defined?</h2>
       <p><strong>Fatality Rate per 100 Accidents</strong> measures crash lethality independent of traffic volume: <code>(Total Deaths / Total Accidents) * 100</code>. Comparing this rate against total crash rank revealed why <strong>Palakkad</strong> recorded Kerala's highest fatality rate (<strong>12.3 per 100</strong>) despite sitting <strong>6th in total accident volume</strong>—signaling severe highway crash dynamics that volume-only reporting hides.</p>
 
-      <h2>SQL &amp; DAX patterns used in the analysis</h2>
+      <h2>Dataset structure, schema &amp; reconciliation scope</h2>
+      <p>Each annual Kerala Police report publishes aggregated district-level summary tables rather than individual crash incident logs. Extracting six consecutive annual PDF reports (<strong>2020–2025</strong>) and standardizing City vs. Rural jurisdiction labels across reporting years produced a clean <strong>114-row district-year table</strong>—with every annual total reconciled directly against the published source tables so zero cases or deaths were dropped or double-counted.</p>
+      <div class="table-wrap"><table>
+        <caption>Normalized 114-row schema specification (2020–2025)</caption>
+        <thead><tr><th>Column / Metric</th><th>Type</th><th>Definition &amp; Validation Rule</th></tr></thead>
+        <tbody>
+          <tr><td><code>district</code></td><td>Text</td><td>Standardized Kerala Police district identifier harmonized across all 6 PDF years</td></tr>
+          <tr><td><code>report_year</code></td><td>Integer</td><td>Reporting year spanning 2020 through 2025</td></tr>
+          <tr><td><code>total_accidents</code></td><td>Integer</td><td>Annual reported crash count; reconciled against official state PDF totals</td></tr>
+          <tr><td><code>deaths</code></td><td>Integer</td><td>Annual fatal casualties; reconciled against official state PDF totals</td></tr>
+          <tr><td><code>fatality_rate_per_100</code></td><td>Decimal</td><td>Derived severity metric: <code>(deaths / total_accidents) * 100</code> (Palakkad: 12.3)</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>SQL window functions &amp; Power BI DAX measures</h2>
       <pre><code>-- SQL: Side-by-side volume rank vs. fatality-rate rank (PostgreSQL / ANSI SQL)
 WITH district_totals AS (
   SELECT district,
@@ -803,6 +820,17 @@ SELECT district, accidents, deaths, fatality_rate,
        RANK() OVER (ORDER BY fatality_rate DESC) AS fatality_rate_rank
 FROM district_totals
 ORDER BY fatality_rate_rank;</code></pre>
+      <pre><code>-- Power BI DAX: Explicit measures over normalized star schema
+Total Accidents = SUM ( Fact_Accidents[Total_Accidents] )
+Total Deaths = SUM ( Fact_Accidents[Deaths] )
+Fatality Rate per 100 = DIVIDE ( [Total Deaths], [Total Accidents], 0 ) * 100</code></pre>
+
+      <h2>Scope &amp; analytical limitations</h2>
+      <ul class="principles">
+        <li><strong>Aggregated annual counts:</strong> Source PDFs publish district-year totals rather than crash-level GPS coordinates or hourly timestamps.</li>
+        <li><strong>Unadjusted exposure:</strong> Counts and fatality rates are not normalized by district population, road length, or vehicle-kilometers traveled.</li>
+        <li><strong>2020 lockdown baseline:</strong> The +79% accident rise vs. +25% death rise from 2020 to 2025 partly reflects suppressed 2020 mobility followed by post-lockdown traffic recovery.</li>
+      </ul>
 
       <h2>Sources &amp; technical references</h2>
       <ul class="related">
@@ -859,7 +887,21 @@ ORDER BY fatality_rate_rank;</code></pre>
       ['Outputs generated', 'Cleaned dataset, KPI metrics, ECharts/Matplotlib visuals, AI-assisted insights'],
     ],
     figure: null,
-    extra: `<h2>Core quality definitions &amp; validation snippet</h2>
+    extra: `<h2>Automated data-quality test suite &amp; benchmark matrix</h2>
+      <p>To prevent silent metric drift across large uploads, every cleaning rule was structured as an independent check and verified functionally across a <strong>200,000-row dataset</strong> against an established analytics reference tool:</p>
+      <div class="table-wrap"><table>
+        <caption>Five-stage functional test suite verified on 200,000 rows</caption>
+        <thead><tr><th>Test Stage</th><th>Quality Condition Checked</th><th>Verification Method</th></tr></thead>
+        <tbody>
+          <tr><td>01 · Schema &amp; Type Check</td><td>Expected column structure and numeric type coercion before transform</td><td>Automated ingestion validation across tabular uploads</td></tr>
+          <tr><td>02 · Missing &amp; Null Keys</td><td>Drops records lacking required primary keys and logs excluded count</td><td>Audit of <code>Validation Yield (%)</code> retained vs. dropped counts</td></tr>
+          <tr><td>03 · Exact Deduplication</td><td>Identifies repeated rows so group counts and KPI sums never double-count</td><td>Row-count and group-sum comparison post-deduplication</td></tr>
+          <tr><td>04 · Z-Score Outliers (<code>|z| &gt; 3.0</code>)</td><td>Flags statistical outliers for inspection rather than silent row deletion</td><td>Distribution check comparing mean/std before vs. after flagging</td></tr>
+          <tr><td>05 · KPI &amp; Chart Parity</td><td>Summary metrics, ECharts/Matplotlib series, and DB persistence (PostgreSQL/SQLite)</td><td>End-to-end functional output check vs. existing analytics tool</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Core quality definitions &amp; validation snippet</h2>
       <ul class="principles">
         <li><strong>Z-Score Outlier Flag:</strong> <code>z = (x - μ) / σ</code>. Observations beyond <code>|z| &gt; 3.0</code> are flagged for review rather than silently erased, preserving auditability.</li>
         <li><strong>Validation Yield (%):</strong> <code>(Clean Rows Retained / Raw Uploaded Rows) * 100</code>. Logged on every run so stakeholders see exact data-quality impact.</li>
@@ -876,6 +918,10 @@ def run_quality_pipeline(df, key_col, numeric_col, z_threshold=3.0):
         df["is_outlier"] = False
     yield_pct = round(100.0 * len(df) / max(raw_count, 1), 2)
     return df, {"raw_rows": raw_count, "clean_rows": len(df), "yield_pct": yield_pct}</code></pre>
+
+      <h2>Verification scope &amp; publication status</h2>
+      <p>The platform and its five-rule test suite are verified for functional accuracy on a 200,000-row dataset. Source code and live deployment are currently marked <strong>Soon to be live</strong>; sub-second runtime benchmarks are intentionally omitted until the repository and reproducible benchmark script are publicly tagged.</p>
+
       <h2>Technical references</h2>
       <ul class="related">
         <li>Data cleaning methodology: <a href="https://pandas.pydata.org/docs/user_guide/missing_data.html" target="_blank" rel="noopener noreferrer">Pandas Official Working with Missing Data Guide</a></li>
@@ -971,6 +1017,14 @@ function casePage(slug) {
           name: proj.name,
           applicationCategory: 'BusinessApplication',
           operatingSystem: 'Web',
+          featureList: [
+            'Schema & Data-Type Validation',
+            'Null Primary-Key Removal & Validation Yield Tracking',
+            'Exact Duplicate Detection',
+            'Z-Score Statistical Outlier Isolation (|z| > 3.0)',
+            'KPI Summaries & Interactive Apache ECharts / Matplotlib Visualizations',
+            'AI-Assisted Insights',
+          ],
           description: c.answer,
           citation: c.citation,
         }
@@ -991,7 +1045,7 @@ function casePage(slug) {
       ...about,
       url: url(page.path),
       creator: { '@id': url('/#akhil') },
-      dateModified: BUILD_DATE,
+      dateModified: page.lastmod,
       keywords: [...proj.tools, ...proj.keywords].join(', '),
     },
     faqNode(page, c.faqs),
@@ -1078,7 +1132,7 @@ function faqPage() {
       ${faqHtml(FAQS)}
       <h2 class="sub-title">Analytics &amp; metric glossary</h2>
       <dl class="glossary-grid">${gloss.map(([t, d]) => `<div class="glossary-card"><dt><dfn>${t}</dfn></dt><dd>${d}</dd></div>`).join('')}</dl>
-      <p class="more-link">Inspect the underlying work: <a href="/projects/">case studies</a> &middot; <a href="/articles/">technical articles</a> &middot; <a href="/about/">about Akhil Shibu</a></p>
+      <p class="more-link">Inspect the underlying work: <a href="/projects/">case studies</a> &middot; <a href="/articles/">technical articles</a> &middot; <a href="/freelance/#faq">freelance FAQ</a> &middot; <a href="/about/">about Akhil Shibu</a></p>
     </section>
 ${contactBlock()}
   </main>`;
@@ -1121,9 +1175,9 @@ function resumePage() {
           <div class="resume-contact-row">
             <span>Chirayinkeezhu, Thiruvananthapuram, Kerala</span>
             <span class="resume-sep" aria-hidden="true">|</span>
-            <a href="${PERSON.linkedin}" rel="me noopener">linkedin.com/in/-akhilshibu</a>
+            <a href="${PERSON.linkedin}" rel="me noopener noreferrer">linkedin.com/in/-akhilshibu</a>
             <span class="resume-sep" aria-hidden="true">|</span>
-            <a href="${PERSON.github}" rel="me noopener">github.com/eraofemperor</a>
+            <a href="${PERSON.github}" rel="me noopener noreferrer">github.com/eraofemperor</a>
           </div>
         </div>
       </header>
@@ -1239,7 +1293,7 @@ function freelancePage() {
       '@type': 'Review',
       name: r.projectTitle,
       reviewBody: r.summary,
-      author: { '@type': 'Person', name: r.name, email: r.email },
+      author: { '@type': 'Person', name: r.name },
       reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5, worstRating: 1 },
     })),
   };
@@ -1366,7 +1420,7 @@ function articlePage(a) {
       author: { '@id': url('/#akhil') },
       publisher: { '@id': url('/#akhil') },
       datePublished: a.published,
-      dateModified: BUILD_DATE,
+      dateModified: a.updated || a.published,
       mainEntityOfPage: url(a.path),
     },
   ];
@@ -1379,7 +1433,7 @@ function articlePage(a) {
         <span class="section-tag">${esc(a.section)}</span>
         <h1 class="section-title">${esc(a.h1)}</h1>
         <p class="answer-box speakable-text">${esc(a.answer)}</p>
-        <p class="note">By <a href="/about/">${PERSON.name}</a> &middot; Published <time datetime="${a.published}">${a.published}</time> &middot; Updated <time datetime="${BUILD_DATE}">${BUILD_DATE}</time></p>
+        <p class="note">By <a href="/about/">${PERSON.name}</a> &middot; Published <time datetime="${a.published}">${a.published}</time> &middot; Updated <time datetime="${a.updated || a.published}">${a.updated || a.published}</time></p>
       </header>${a.body}
 
       <h2>Related reading</h2>
@@ -1390,16 +1444,16 @@ function articlePage(a) {
       </ul>
     </article>
   </main>`;
-  return head(page, { graph, ogType: 'article' }) + header('/articles/') + body + footer();
+  return head(page, { graph, ogType: 'article', articleMeta: { published: a.published, modified: a.updated || a.published } }) + header('/articles/') + body + footer();
 }
 
 /* ------------------------------ static files ------------------------------ */
 function sitemap() {
-  // Keep sitemap strictly focused on canonical HTML pages + downloadable PDF resume.
-  const extra = ['/assets/Akhil_Shibu_Data_Analyst_CV.pdf'];
+  // Keep sitemap strictly focused on canonical HTML pages + downloadable PDF resume,
+  // using genuine per-URL modification dates instead of stamping every file on rebuild.
   const urls = [
-    ...Object.values(PAGES).map((p) => `  <url>\n    <loc>${url(p.path)}</loc>\n    <lastmod>${BUILD_DATE}</lastmod>\n  </url>`),
-    ...extra.map((p) => `  <url>\n    <loc>${url(p)}</loc>\n    <lastmod>${BUILD_DATE}</lastmod>\n  </url>`),
+    ...Object.values(PAGES).map((p) => `  <url>\n    <loc>${url(p.path)}</loc>\n    <lastmod>${p.lastmod}</lastmod>\n  </url>`),
+    `  <url>\n    <loc>${url('/assets/Akhil_Shibu_Data_Analyst_CV.pdf')}</loc>\n    <lastmod>${PDF_LASTMOD}</lastmod>\n  </url>`,
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }
@@ -1452,12 +1506,13 @@ const humans = () => `/* TEAM */
   Domain: ${DOMAIN}
 `;
 
-const llms = () => `# Akhil Insights — Akhil Shibu (Data Analyst, Business Intelligence & Business Analyst)
+const llms = () => `# Akhil Insights — Portfolio of Akhil Shibu
 
 > ${PERSON.whoIsAkhil}
 
-## Profile Summary
-- **Full Name**: ${PERSON.name} (Portfolio: "${PERSON.brand}")
+## Entity Summary
+- **Full Name (Person)**: ${PERSON.name} (also referred to as "Akhil")
+- **Website (Brand)**: [${PERSON.brand}](${DOMAIN})
 - **Target Roles**: ${PERSON.targetRoles.join(', ')}
 - **Education**: MCA (2024–2026, Overall CGPA ${PERSON.mcaCgpa}) & BCA (2021–2024, Overall CGPA ${PERSON.bcaCgpa}), ${PERSON.college}, ${PERSON.university}
 - **Location**: ${PERSON.locality}, ${PERSON.region}, India
@@ -1466,7 +1521,7 @@ const llms = () => `# Akhil Insights — Akhil Shibu (Data Analyst, Business Int
 ## Core Pages
 - [Home — Akhil Insights](${url('/')}): Portfolio overview, verified project highlights, skills, and methodology.
 - [About ${PERSON.name}](${url('/about/')}): Full biography, internships, education, certificates, and contact details.
-- [Freelance Data Analyst & Business Analyst Services](${url('/freelance/')}): Freelance data cleaning, EDA, statistical analysis, business analysis, Power BI and Excel dashboards; rated 5/5 by the first client, Vineesh Nath. Hire by email: ${PERSON.email}.
+- [Freelance Data Analyst & Business Analyst Services](${url('/freelance/')}): Freelance data cleaning, EDA, statistical analysis, business analysis, Power BI and Excel dashboards; rated 5/5 by first client Vineesh Nath. Hire by email: ${PERSON.email}.
 - [Single-Page ATS Resume (HTML)](${url('/resume/')}): Complete semantic HTML resume.
 - [Single-Page ATS Resume (PDF)](${url('/assets/Akhil_Shibu_Data_Analyst_CV.pdf')}): Downloadable 1-page A4 PDF resume.
 - [Technical & Hiring FAQ](${url('/faq/')}): 12 formula-backed answers plus a 10-term analytics glossary.
@@ -1485,9 +1540,13 @@ ${ARTICLES.map((a) => `- [${a.h1}](${url(a.path)}): ${a.description}`).join('\n'
 - GitHub: ${PERSON.github}
 `;
 
-const llmsFull = () => `# Akhil Shibu (Akhil Insights) — Complete Entity, Resume & Case Study Reference
+const llmsFull = () => `# Akhil Insights — Complete Reference for ${PERSON.name}
 
 > ${PERSON.whoIsAkhil}
+
+## Entity Separation
+- **Person**: ${PERSON.name} (also referred to as "Akhil")
+- **Website / Brand**: ${PERSON.brand} (${DOMAIN})
 
 ## Summary
 ${PERSON.resumeSummary}
@@ -1506,6 +1565,9 @@ ${CERTIFICATES.map((c) => `- **${c.title}**: ${c.issuer} (${c.type})`).join('\n'
 
 ## Portfolio Case Studies
 ${PROJECTS.map((p) => `### ${p.name} (${p.period})\n- Case Study: ${url(`/projects/${p.slug}/`)}\n- Tools: ${p.tools.join(', ')}\n- Repository Status: ${p.repo ? p.repo : p.repoStatus}\n- Primary Reference: ${p.sourceUrl}\n- Summary: ${p.summary}\n${p.bullets.map((b) => `- ${b}`).join('\n')}`).join('\n\n')}
+- **Kerala Police (2020–2025) Schema & DAX**: Normalized columns (\`district\`, \`report_year\`, \`total_accidents\`, \`deaths\`, \`fatality_rate_per_100\`) with SQL \`RANK() OVER\` window rankings and Power BI \`DIVIDE([Total Deaths], [Total Accidents], 0) * 100\` DAX measures.
+- **DataSentrix Five-Rule Test Suite (200,000 rows)**: Verified schema and numeric-type validation, null primary-key removal with Validation Yield (%) logging, exact deduplication, Z-score outlier isolation (\`|z| > 3.0\`), and KPI/chart parity against an existing analytics benchmark tool.
+- **Bike Sales Excel Verified Breakdown**: 1,000 records, 56,360,000 total income, 1,442 total car users, North America 57% income share, Pacific 22%, Bachelors 31% vs. Partial High School 8%, Male 511 vs. Female 489, 0–1 Miles top commute segment, Age 30–40 peak (31.2 avg).
 
 ## Freelance Services (Available for freelance projects)
 - Roles: ${FREELANCE_ROLES.join(', ')}
@@ -1513,11 +1575,17 @@ ${FREELANCE_SERVICES.map((s) => `- ${s.title}: ${s.summary}`).join('\n')}
 - How to hire: email ${PERSON.email} with business goal, data description and deadline.
 
 ## Freelance Services & Verified Client Review
-${CLIENT_REVIEWS.map((r) => `- **${r.clientLabel} — ${r.name} (${r.email})** | Rating: ${r.rating}/5 Stars | ${r.deliveryBadge}\n  - Project: ${r.projectTitle}\n  - Scope: ${r.scope.join(', ')}\n  - Feedback: ${r.summary}`).join('\n')}
+${CLIENT_REVIEWS.map((r) => `- **${r.clientLabel} — ${r.name}** (${r.clientRole}) | Rating: ${r.rating}/5 Stars | ${r.deliveryBadge}\n  - Project: ${r.projectTitle}\n  - Scope: ${r.scope.join(', ')}\n  - Feedback: ${r.summary}`).join('\n')}
 
 ## Technical & Hiring Q&A
 ${[...FAQS, ...FREELANCE_FAQS].map((f) => `### ${f.q}\n${f.a}${f.more ? ' ' + f.more : ''}`).join('\n\n')}
 `;
+
+const toRfc822 = (iso) => new Date(`${iso}T00:00:00Z`).toUTCString();
+const latestFeedDate = [
+  ...PROJECTS.map((p) => PAGES[p.slug].lastmod),
+  ...ARTICLES.map((a) => a.updated || a.published),
+].sort().at(-1);
 
 const feed = () => `<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
@@ -1526,12 +1594,14 @@ const feed = () => `<?xml version="1.0" encoding="UTF-8" ?>
   <link>${url('/')}</link>
   <description>Data analytics case studies and SQL/Power BI technical guides by Akhil Shibu.</description>
   <language>en</language>
+  <lastBuildDate>${toRfc822(latestFeedDate)}</lastBuildDate>
   <atom:link href="${url('/feed.xml')}" rel="self" type="application/rss+xml" />
-${PROJECTS.map((p) => `  <item>\n    <title>${esc(p.name)}</title>\n    <link>${url(`/projects/${p.slug}/`)}</link>\n    <guid isPermaLink="true">${url(`/projects/${p.slug}/`)}</guid>\n    <description>${esc(p.summary)}</description>\n  </item>`).join('\n')}
+${PROJECTS.map((p) => `  <item>\n    <title>${esc(p.name)}</title>\n    <link>${url(`/projects/${p.slug}/`)}</link>\n    <guid isPermaLink="true">${url(`/projects/${p.slug}/`)}</guid>\n    <pubDate>${toRfc822(PAGES[p.slug].lastmod)}</pubDate>\n    <description>${esc(p.summary)}</description>\n  </item>`).join('\n')}
 ${ARTICLES.map((a) => `  <item>
     <title>${esc(a.h1)}</title>
     <link>${url(a.path)}</link>
     <guid isPermaLink="true">${url(a.path)}</guid>
+    <pubDate>${toRfc822(a.published)}</pubDate>
     <description>${esc(a.description)}</description>
   </item>`).join('\n')}
 </channel>
@@ -1541,6 +1611,7 @@ ${ARTICLES.map((a) => `  <item>
 const notFound = () => {
   const page = {
     path: '/404.html',
+    lastmod: '2026-12-13',
     title: 'Page not found | Akhil Insights',
     description: 'This page could not be found on Akhil Insights. Use the navigation links below to visit the home page, case studies, about page, resume, or FAQ.',
   };

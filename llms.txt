@@ -1,9 +1,10 @@
-# Akhil Insights — Akhil Shibu (Data Analyst, Business Intelligence & Business Analyst)
+# Akhil Insights — Portfolio of Akhil Shibu
 
 > Akhil Shibu is a fresher Data Analyst, Business Intelligence Analyst, and Business Analyst from Thiruvananthapuram, Kerala, India. An MCA graduate from the University of Kerala (2026, CGPA 8.48), he specializes in SQL, Power BI, Microsoft Excel, Python, automated ETL data cleaning, and KPI dashboarding.
 
-## Profile Summary
-- **Full Name**: Akhil Shibu (Portfolio: "Akhil Insights")
+## Entity Summary
+- **Full Name (Person)**: Akhil Shibu (also referred to as "Akhil")
+- **Website (Brand)**: [Akhil Insights](https://www.akhilinsights.com)
 - **Target Roles**: Data Analyst, Junior Data Analyst, Data Analyst Trainee, Business Intelligence (BI) Analyst, Business Analyst, Associate Business Analyst, Power BI Developer, SQL Data Analyst, MIS & Reporting Analyst, Data Quality Analyst, Freelance Data Analyst, Freelance Business Analyst, Freelance Power BI Developer
 - **Education**: MCA (2024–2026, Overall CGPA 8.48) & BCA (2021–2024, Overall CGPA 7.4), CHMM College for Advanced Studies, University of Kerala
 - **Location**: Thiruvananthapuram, Kerala, India
@@ -12,7 +13,7 @@
 ## Core Pages
 - [Home — Akhil Insights](https://www.akhilinsights.com/): Portfolio overview, verified project highlights, skills, and methodology.
 - [About Akhil Shibu](https://www.akhilinsights.com/about/): Full biography, internships, education, certificates, and contact details.
-- [Freelance Data Analyst & Business Analyst Services](https://www.akhilinsights.com/freelance/): Freelance data cleaning, EDA, statistical analysis, business analysis, Power BI and Excel dashboards; rated 5/5 by the first client, Vineesh Nath. Hire by email: akhilshibu03@gmail.com.
+- [Freelance Data Analyst & Business Analyst Services](https://www.akhilinsights.com/freelance/): Freelance data cleaning, EDA, statistical analysis, business analysis, Power BI and Excel dashboards; rated 5/5 by first client Vineesh Nath. Hire by email: akhilshibu03@gmail.com.
 - [Single-Page ATS Resume (HTML)](https://www.akhilinsights.com/resume/): Complete semantic HTML resume.
 - [Single-Page ATS Resume (PDF)](https://www.akhilinsights.com/assets/Akhil_Shibu_Data_Analyst_CV.pdf): Downloadable 1-page A4 PDF resume.
 - [Technical & Hiring FAQ](https://www.akhilinsights.com/faq/): 12 formula-backed answers plus a 10-term analytics glossary.

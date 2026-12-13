@@ -76,7 +76,7 @@
       "author": {
         "@id": "https://www.akhilinsights.com/#akhil"
       },
-      "dateModified": "2026-12-13",
+      "dateModified": "2026-12-14",
       "speakable": {
         "@type": "SpeakableSpecification",
         "cssSelector": [
@@ -129,7 +129,7 @@
           "name": "How does Z-score outlier detection work in automated data cleaning?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "A Z-score measures how many standard deviations a numeric value sits from the column mean using z = (x - mean) / std_dev. In DataSentrix, records exceeding a configured Z-score threshold are isolated and flagged for review rather than silently deleted, protecting KPI averages from data-entry errors while keeping an audit trail. Tracking how many records pass or get flagged defines the pipeline validation yield."
+            "text": "A Z-score measures how many standard deviations a numeric value sits from the column mean using z = (x - μ) / σ. In DataSentrix, records exceeding the |z| > 3.0 threshold are isolated and flagged for review rather than silently deleted, protecting KPI averages while tracking pipeline Validation Yield (%). See the full five-rule verification matrix on the DataSentrix case study."
           }
         },
         {
@@ -137,7 +137,7 @@
           "name": "What is DataSentrix and how was its 200,000-row data quality testing performed?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "DataSentrix is a web-based data analytics platform built by Akhil Shibu with Python, Django, PostgreSQL, Pandas, ECharts, and Matplotlib. It automates schema checks, duplicate removal, missing-value handling, and Z-score outlier detection. Akhil tested it on a 200,000-row dataset and verified metric accuracy via functional testing against an existing analytics tool. It also generates interactive charts, KPI summaries, and AI-assisted insights from uploaded files."
+            "text": "DataSentrix is a Python, Django, PostgreSQL, and Pandas analytics platform built by Akhil Shibu. Tested on a 200,000-row dataset across schema validation, null-key checks, deduplication, Z-score outlier isolation, and KPI parity rules, every aggregate metric and chart series was functionally verified against an existing benchmark tool. It generates cleaned outputs, KPI metrics, ECharts and Matplotlib visuals, and AI-assisted insights."
           }
         },
         {
@@ -177,7 +177,7 @@
           "name": "How can recruiters view Akhil Shibu’s ATS resume or get in touch?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Recruiters can read Akhil Shibu’s single-page ATS resume at akhilinsights.com/resume/ or download the print-ready A4 PDF directly. For interviews, full-time openings, or BI reporting work, email akhilshibu03@gmail.com or connect via LinkedIn (linkedin.com/in/-akhilshibu) and GitHub (github.com/eraofemperor). Phone contact is listed on the resume page. The online HTML resume and downloadable A4 PDF are generated from the same source so they stay identical."
+            "text": "Recruiters can view Akhil Shibu’s single-page ATS resume at akhilinsights.com/resume/ or download the print-ready A4 PDF directly. For interviews, full-time openings, or BI projects, email akhilshibu03@gmail.com or connect via his verified LinkedIn profile (https://www.linkedin.com/in/-akhilshibu) and GitHub (https://github.com/eraofemperor). Phone contact is on the resume. The online HTML resume and downloadable A4 PDF are generated from the same source so they stay identical."
           }
         }
       ]
@@ -189,8 +189,7 @@
       "givenName": "Akhil",
       "familyName": "Shibu",
       "alternateName": [
-        "Akhil",
-        "Akhil Insights"
+        "Akhil"
       ],
       "url": "https://www.akhilinsights.com/",
       "image": {
@@ -439,14 +438,14 @@
         <details class="faq-item">
           <summary class="faq-trigger"><span>How does Z-score outlier detection work in automated data cleaning?</span><span class="faq-icon" aria-hidden="true">+</span></summary>
           <div class="faq-content">
-            <p>A Z-score measures how many standard deviations a numeric value sits from the column mean using z = (x - mean) / std_dev. In DataSentrix, records exceeding a configured Z-score threshold are isolated and flagged for review rather than silently deleted, protecting KPI averages from data-entry errors while keeping an audit trail. Tracking how many records pass or get flagged defines the pipeline validation yield.</p>
+            <p>A Z-score measures how many standard deviations a numeric value sits from the column mean using z = (x - μ) / σ. In DataSentrix, records exceeding the |z| &gt; 3.0 threshold are isolated and flagged for review rather than silently deleted, protecting KPI averages while tracking pipeline Validation Yield (%). See the full five-rule verification matrix on the DataSentrix case study.</p>
             <p>Related: <a href="/projects/datasentrix/">DataSentrix automated data quality platform</a></p>
           </div>
         </details>
         <details class="faq-item">
           <summary class="faq-trigger"><span>What is DataSentrix and how was its 200,000-row data quality testing performed?</span><span class="faq-icon" aria-hidden="true">+</span></summary>
           <div class="faq-content">
-            <p>DataSentrix is a web-based data analytics platform built by Akhil Shibu with Python, Django, PostgreSQL, Pandas, ECharts, and Matplotlib. It automates schema checks, duplicate removal, missing-value handling, and Z-score outlier detection. Akhil tested it on a 200,000-row dataset and verified metric accuracy via functional testing against an existing analytics tool. It also generates interactive charts, KPI summaries, and AI-assisted insights from uploaded files.</p>
+            <p>DataSentrix is a Python, Django, PostgreSQL, and Pandas analytics platform built by Akhil Shibu. Tested on a 200,000-row dataset across schema validation, null-key checks, deduplication, Z-score outlier isolation, and KPI parity rules, every aggregate metric and chart series was functionally verified against an existing benchmark tool. It generates cleaned outputs, KPI metrics, ECharts and Matplotlib visuals, and AI-assisted insights.</p>
             <p>Related: <a href="/projects/datasentrix/">DataSentrix case study</a></p>
           </div>
         </details>
@@ -481,14 +480,14 @@
         <details class="faq-item">
           <summary class="faq-trigger"><span>How can recruiters view Akhil Shibu’s ATS resume or get in touch?</span><span class="faq-icon" aria-hidden="true">+</span></summary>
           <div class="faq-content">
-            <p>Recruiters can read Akhil Shibu’s single-page ATS resume at akhilinsights.com/resume/ or download the print-ready A4 PDF directly. For interviews, full-time openings, or BI reporting work, email akhilshibu03@gmail.com or connect via LinkedIn (linkedin.com/in/-akhilshibu) and GitHub (github.com/eraofemperor). Phone contact is listed on the resume page. The online HTML resume and downloadable A4 PDF are generated from the same source so they stay identical.</p>
+            <p>Recruiters can view Akhil Shibu’s single-page ATS resume at akhilinsights.com/resume/ or download the print-ready A4 PDF directly. For interviews, full-time openings, or BI projects, email akhilshibu03@gmail.com or connect via his verified LinkedIn profile (https://www.linkedin.com/in/-akhilshibu) and GitHub (https://github.com/eraofemperor). Phone contact is on the resume. The online HTML resume and downloadable A4 PDF are generated from the same source so they stay identical.</p>
             <p>Related: <a href="/resume/">single-page ATS resume</a></p>
           </div>
         </details>
       </div>
       <h2 class="sub-title">Analytics &amp; metric glossary</h2>
       <dl class="glossary-grid"><div class="glossary-card"><dt><dfn>Fatality rate (per 100 accidents)</dfn></dt><dd>Calculated as (Total Deaths / Total Accidents) * 100. Measures crash lethality independently of raw crash volume (e.g., Palakkad: 12.3 per 100).</dd></div><div class="glossary-card"><dt><dfn>Source-total reconciliation</dfn></dt><dd>Cross-checking cleaned dataset sums against original PDF or database source totals to verify zero dropped or duplicated records.</dd></div><div class="glossary-card"><dt><dfn>ETL pipeline</dfn></dt><dd>Extract, Transform, Load: a scripted workflow that ingests raw files, applies repeatable validation and cleaning rules, and loads structured reporting tables.</dd></div><div class="glossary-card"><dt><dfn>Validation yield (%)</dfn></dt><dd>The percentage of uploaded raw rows that pass schema, null-key, and deduplication checks: (Clean Rows / Raw Rows) * 100.</dd></div><div class="glossary-card"><dt><dfn>Z-score outlier detection</dfn></dt><dd>Number of standard deviations a value lies from the column mean: z = (x - μ) / σ. Used in DataSentrix to isolate anomalies without silent deletion.</dd></div><div class="glossary-card"><dt><dfn>SQL window function</dfn></dt><dd>An analytical SQL clause such as RANK() OVER or LAG() OVER that computes rankings or period shifts across partitions without collapsing rows.</dd></div><div class="glossary-card"><dt><dfn>Star schema</dfn></dt><dd>A BI data model separating numeric fact tables (accidents, sales) from descriptive dimension tables (district, year, region) for predictable DAX filtering.</dd></div><div class="glossary-card"><dt><dfn>DAX measure</dfn></dt><dd>A context-aware Power BI formula (such as DIVIDE() rates or YoY growth) that recalculates dynamically for every slicer or drill-down selection.</dd></div><div class="glossary-card"><dt><dfn>Power Query</dfn></dt><dd>The repeatable data-shaping engine in Microsoft Excel and Power BI used to standardize labels, filter nulls, and automate source refreshes.</dd></div><div class="glossary-card"><dt><dfn>XLOOKUP & Pivot Tables</dfn></dt><dd>Excel lookup and cross-tabulation tools that join reference fields and power macro-free interactive dashboards with linked slicers.</dd></div></dl>
-      <p class="more-link">Inspect the underlying work: <a href="/projects/">case studies</a> &middot; <a href="/articles/">technical articles</a> &middot; <a href="/about/">about Akhil Shibu</a></p>
+      <p class="more-link">Inspect the underlying work: <a href="/projects/">case studies</a> &middot; <a href="/articles/">technical articles</a> &middot; <a href="/freelance/#faq">freelance FAQ</a> &middot; <a href="/about/">about Akhil Shibu</a></p>
     </section>
 
     <section id="contact" class="container">

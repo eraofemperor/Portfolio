@@ -1783,6 +1783,11 @@ section { padding: var(--section-y) 0; }
   text-decoration: underline;
 }
 
+.review-role {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
 .service-card {
   display: flex;
   flex-direction: column;
