@@ -38,7 +38,7 @@ Akhil Shibu is an MCA graduate from Kerala University (2026, CGPA: 8.48) with ha
 - Case Study: https://www.akhilinsights.com/projects/kerala-road-accident-analysis/
 - Tools: Python, SQL, Power BI, Microsoft Excel, Pandas
 - Repository Status: Private / Pre-Release
-- Primary Reference: https://keralapolice.gov.in/road-accidents
+- Primary Data Source: https://keralapolice.gov.in/road-accidents
 - Summary: Six-year (2020–2025) district-wise analysis of official Kerala Police road accident PDFs reconciled into a 114-row SQL and Power BI model comparing volume against fatality rate.
 - Cleaned 6 years of Kerala Police district-wise accident data from PDFs into a 114-row dataset, resolving inconsistent district reporting and reconciling totals against source.
 - Found accidents rose 79% (2020 to 2025) while deaths rose only 25%; top 5 districts account for 39% of accidents, and Palakkad has the highest fatality rate (12.3 per 100) despite ranking 6th in volume.
@@ -48,7 +48,7 @@ Akhil Shibu is an MCA graduate from Kerala University (2026, CGPA: 8.48) with ha
 - Case Study: https://www.akhilinsights.com/projects/datasentrix/
 - Tools: Python, Django, PostgreSQL, Pandas, ECharts, Matplotlib, API, SQLite
 - Repository Status: Soon to be live
-- Primary Reference: https://pandas.pydata.org/docs/user_guide/missing_data.html
+- Methodology Reference: https://pandas.pydata.org/docs/user_guide/missing_data.html
 - Summary: Web-based Python and Django data analytics platform tested on a 200,000-row dataset with automated cleaning rules (duplicates, missing values, outliers), KPI metrics, ECharts/Matplotlib visuals, and AI-assisted insights.
 - Built a web-based analytics platform with dataset uploads, data cleaning, KPI metrics, charts, and AI-assisted insights.
 - Tested on a 200,000-row dataset with defined data quality rules (duplicates, missing values, outliers); verified accuracy via functional testing against an existing tool.
@@ -57,7 +57,7 @@ Akhil Shibu is an MCA graduate from Kerala University (2026, CGPA: 8.48) with ha
 - Case Study: https://www.akhilinsights.com/projects/bike-sales-dashboard/
 - Tools: Microsoft Excel, Pivot Tables, Power Query, XLOOKUP, Slicers, KPI Cards
 - Repository Status: https://github.com/eraofemperor/Bike-Sales-Excel-Dashboard
-- Primary Reference: https://www.kaggle.com/datasets?search=bike+buyers
+- Primary Data Source: https://www.kaggle.com/datasets?search=bike+buyers
 - Summary: Interactive Microsoft Excel dashboard analyzing 1,000 Kaggle customer records (56.36M total income), showing how region, commute distance, education, and age drive bike purchases.
 - Cleaned a Kaggle dataset and built Pivot Tables, charts, and an interactive Excel dashboard to analyse sales patterns.
 - Found North America drives 57% of income and Pacific 22%; analysed how commute distance and education affect bike purchases.

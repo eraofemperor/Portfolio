@@ -23,7 +23,8 @@ const sitemap = rd('sitemap.xml');
 const robots = rd('robots.txt');
 const feedXml = rd('feed.xml');
 
-// 1. Robots.txt, Sitemap & Feed checks
+// 1. Robots.txt, Sitemap, .nojekyll & Feed checks
+if (!fs.existsSync(path.join(ROOT, '.nojekyll'))) fail('Missing .nojekyll for fast static GitHub Pages deploy');
 if (!robots.includes(`Sitemap: ${DOMAIN}/sitemap.xml`)) fail('robots.txt missing canonical Sitemap directive');
 if (!robots.includes('Allow: /')) fail('robots.txt missing Allow: /');
 if (sitemap.includes('/llms.txt') || sitemap.includes('/llms-full.txt')) fail('sitemap.xml should not list llms.txt / llms-full.txt');

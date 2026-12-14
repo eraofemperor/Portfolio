@@ -1044,6 +1044,7 @@ function casePage(slug) {
       '@id': url(page.path) + '#project',
       ...about,
       url: url(page.path),
+      author: { '@id': url('/#akhil') },
       creator: { '@id': url('/#akhil') },
       dateModified: page.lastmod,
       keywords: [...proj.tools, ...proj.keywords].join(', '),
@@ -1527,7 +1528,10 @@ const llms = () => `# Akhil Insights — Portfolio of Akhil Shibu
 - [Technical & Hiring FAQ](${url('/faq/')}): 12 formula-backed answers plus a 10-term analytics glossary.
 
 ## Case Studies (Verified Figures)
-${PROJECTS.map((p) => `- [${p.name}](${url(`/projects/${p.slug}/`)}) (${p.tools.join(', ')}): ${p.summary}${p.repo ? ` [Repo: ${p.repo}]` : ` [Source: ${p.sourceUrl}]`}`).join('\n')}
+${PROJECTS.map((p) => {
+  const tag = p.repo ? `Repo: ${p.repo}` : `Status: ${p.repoStatus} | ${p.slug === 'datasentrix' ? 'Method Reference' : 'Data Source'}: ${p.sourceUrl}`;
+  return `- [${p.name}](${url(`/projects/${p.slug}/`)}) (${p.tools.join(', ')}): ${p.summary} [${tag}]`;
+}).join('\n')}
 
 ## Technical Articles
 ${ARTICLES.map((a) => `- [${a.h1}](${url(a.path)}): ${a.description}`).join('\n')}
@@ -1564,7 +1568,7 @@ ${EDUCATION.map((ed) => `- **${ed.degree}** — ${ed.institution} (${ed.period},
 ${CERTIFICATES.map((c) => `- **${c.title}**: ${c.issuer} (${c.type})`).join('\n')}
 
 ## Portfolio Case Studies
-${PROJECTS.map((p) => `### ${p.name} (${p.period})\n- Case Study: ${url(`/projects/${p.slug}/`)}\n- Tools: ${p.tools.join(', ')}\n- Repository Status: ${p.repo ? p.repo : p.repoStatus}\n- Primary Reference: ${p.sourceUrl}\n- Summary: ${p.summary}\n${p.bullets.map((b) => `- ${b}`).join('\n')}`).join('\n\n')}
+${PROJECTS.map((p) => `### ${p.name} (${p.period})\n- Case Study: ${url(`/projects/${p.slug}/`)}\n- Tools: ${p.tools.join(', ')}\n- Repository Status: ${p.repo ? p.repo : p.repoStatus}\n- ${p.slug === 'datasentrix' ? 'Methodology Reference' : 'Primary Data Source'}: ${p.sourceUrl}\n- Summary: ${p.summary}\n${p.bullets.map((b) => `- ${b}`).join('\n')}`).join('\n\n')}
 - **Kerala Police (2020–2025) Schema & DAX**: Normalized columns (\`district\`, \`report_year\`, \`total_accidents\`, \`deaths\`, \`fatality_rate_per_100\`) with SQL \`RANK() OVER\` window rankings and Power BI \`DIVIDE([Total Deaths], [Total Accidents], 0) * 100\` DAX measures.
 - **DataSentrix Five-Rule Test Suite (200,000 rows)**: Verified schema and numeric-type validation, null primary-key removal with Validation Yield (%) logging, exact deduplication, Z-score outlier isolation (\`|z| > 3.0\`), and KPI/chart parity against an existing analytics benchmark tool.
 - **Bike Sales Excel Verified Breakdown**: 1,000 records, 56,360,000 total income, 1,442 total car users, North America 57% income share, Pacific 22%, Bachelors 31% vs. Partial High School 8%, Male 511 vs. Female 489, 0–1 Miles top commute segment, Age 30–40 peak (31.2 avg).
